@@ -1,0 +1,70 @@
+{
+  "project_info": {
+    "project_number": "336102473643",
+    "project_id": "deenilyy-dd53c",
+    "storage_bucket": "deenilyy-dd53c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:336102473643:android:7f66d7d7939fe264601cee",
+        "android_client_info": {
+          "package_name": "com.securesheel.deenily.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "336102473643-2euqge4tn8udqcn3u1m5i80qq9nkc4qv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.securesheel.deenily.app",
+            "certificate_hash": "7090884de283572a188879a7b6c66857453dac59"
+          }
+        },
+        {
+          "client_id": "336102473643-3jsagurbuam0ep9sedjmjv61giudkfkb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.securesheel.deenily.app",
+            "certificate_hash": "bb35e2c8e71612932433805260dfc6db8f33f20d"
+          }
+        },
+        {
+          "client_id": "336102473643-ltdlal70915ng5i4mslh69rnq2drkksu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.securesheel.deenily.app",
+            "certificate_hash": "cf902c132ce4ad16122931ac4e26f098aea30c3f"
+          }
+        },
+        {
+          "client_id": "336102473643-4o4ng9m6db0j90ji2990la19cfbgiimi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCTfg-Srr2bnFM5tLrNqBizBUkCVJJOtDU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "336102473643-4o4ng9m6db0j90ji2990la19cfbgiimi.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "336102473643-tg9qrtj7r9p8l64mpi13ca8v19ouerpf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.securesheel.deenily.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

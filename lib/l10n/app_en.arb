@@ -1,0 +1,99 @@
+{
+  "deenily": "Deenily",
+  "reverttotrutth": "Revert to truth",
+  "number": "Enter Phone Number",
+  "continueText": "Continue",
+  "googlecontinue": "Continue with Google",
+  "bycontinue": "By continue you agree to our",
+  "termandcondition": "Term & Conditions",
+  "or": "OR",
+  "enternumber": "Please enter your phone number",
+  "fullnumber": "Phone number must be at least 10 digits",
+  "otpsend": "OTP Sent Successfully",
+  "somethingWentWrong": "Something went wrong",
+
+
+
+  "otpverification":"Otp Verification",
+  "enterotp" :"Enter Otp",
+  "codesent":"An 4 digit code has been sent to ",
+  "verifyotp" :"Verify OTP",
+  "pleaseenterotp":"Please enter the OTP",
+  "otpmust4digit": "OTP must be 4 digits",
+  "otpverff" :"OTP verification failed ",
+
+
+
+
+  "home":"Home",
+  "topsongs":"Top Songs",
+  "trendingsongs":"Trending Songs",
+  "mixedforyou":"Mixed for you",
+  "allsongs":"All Songs",
+  "albums": "Albums",
+
+
+  "search":"Search",
+  "searchsongs":"Search songs",
+  "topic":"Topic#",
+  "relatedartist":"Related Artist",
+  "realtedshops":"Related Shops",
+
+
+
+  "library":"Library",
+
+
+
+  "settings":"Settings",
+  "miniplayer":"Mini Player",
+  "name":"Name",
+  "email":"Email",
+  "language":"Langauge",
+  "terms":"Term & Conditions",
+  "faqs":"FAQs",
+  "deleteaccount":"Delete Account",
+  "logout":"Logout",
+
+
+
+  "playlistname":"Playlist Name",
+  "typename":"Type Name...",
+  "addlist":"Add List",
+  "cancel":"Cancel",
+
+  "profile":"Profile",
+
+  "artistsong":"Artist Songs",
+  "albumsong" :"Album Songs",
+
+    "onboardingText1": "From the latest to the greatest hits, play your favourite tracks on Deenily now!",
+    "onboardingText2": "Discover trending hits and enjoy seamless music streaming on Deenily!",
+    "onboardingText3": "Your music journey starts here. Listen anytime, anywhere with Deenily!",
+
+    "chooselanguage":"Choose Language",
+     "logout":"Log out",
+     "phone":"Phone : ",
+     "email":"Email : ",
+     "allartist":"All Artists",
+     "searchartists":"Search artists..",
+     "searchsongs":"Search song..",
+     "languages":"LANGUAGE",
+       "addplaylist":"Add Playlist",
+       "favsong":"Favortie Songs",
+       "addsong":"Add Songs",
+       "nonumber":"No Number",
+       "add":"Add",
+       "cancel":"Cancel",
+
+       "logoutconf":"Logout Conformation",
+       "sure":"Are you sure you want to log out",
+       "yesi":"Yes, I agree",
+       "deletac":"Delete Account",
+       "deletesure":"Are you sure you want to delete your account",
+       "action":"This action cannot be undo",
+       "del":"Delete"
+
+
+
+}
