@@ -7,6 +7,9 @@ class AdModel {
   final String affiliateLink;
   final int duration;
   final bool active;
+  final int views;
+  final int clicks;
+  final DateTime createdAt;
 
   AdModel({
     required this.id,
@@ -17,6 +20,9 @@ class AdModel {
     required this.affiliateLink,
     required this.duration,
     required this.active,
+    required this.views,
+    required this.clicks,
+    required this.createdAt,
   });
 
   factory AdModel.fromJson(Map<String, dynamic> json) {
@@ -29,6 +35,11 @@ class AdModel {
       affiliateLink: json['affiliateLink'] ?? '',
       duration: json['duration'] ?? 0,
       active: json['active'] ?? false,
+      views: json['views'] ?? 0,
+      clicks: json['clicks'] ?? 0,
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
+          : DateTime.now(),
     );
   }
 
