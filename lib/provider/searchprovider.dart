@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../models/searchresult_model.dart';
+import '../models/SearchResultResponse.dart'; // Change this import
 import '../modules/search/apiservices/searchfilter_apiservice.dart';
 
 class Searchprovider extends ChangeNotifier {
   final SearchfilterApiservice _service = SearchfilterApiservice();
-  List<SearchresultModel> _songs = [];
+  List<SearchSong> _songs = []; // Change type here
   bool _isLoading = false;
   String _currentQuery = '';
   Timer? _debounceTimer;
 
-  List<SearchresultModel> get songs => _songs;
+  List<SearchSong> get songs => _songs; // Change type here
   bool get isLoading => _isLoading;
 
   // Initial fetch - loads all songs without search query

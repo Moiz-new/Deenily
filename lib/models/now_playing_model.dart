@@ -11,6 +11,8 @@ import 'package:deenily/models/searchresult_model.dart' as searchModel;
 import 'package:deenily/models/userplaylist_model.dart' as userPlaylistModel;
 import 'package:flutter/material.dart';
 
+import 'SearchResultResponse.dart' as searchModel;
+
 /// A unified song model for "Now Playing" screen, regardless of origin
 class NowPlayingSong {
   final String id;
@@ -118,7 +120,6 @@ class NowPlayingSong {
 
   /// Factory for User Playlist Song
   factory NowPlayingSong.fromUserPlaylist(userPlaylistModel.UserSong s) {
-    // Debug logging
     debugPrint('Converting UserSong to NowPlayingSong:');
     debugPrint('  ID: ${s.id}');
     debugPrint('  Title: ${s.title}');
@@ -165,6 +166,38 @@ class NowPlayingSong {
     );
   }
 
+  /// Factory for Search Result Song
+  factory NowPlayingSong.fromSearchModel(searchModel.SearchSong s) {
+    debugPrint('Converting SearchSong to NowPlayingSong:');
+    debugPrint('  ID: ${s.id}');
+    debugPrint('  Title: ${s.title}');
+    debugPrint('  AudioURL: ${s.fileUrl}');
+
+    // Validate audio URL
+    if (s.fileUrl.isEmpty) {
+      debugPrint('  ERROR: Audio URL is empty!');
+      throw Exception('Invalid audio URL for song: ${s.title}');
+    }
+
+    // Handle artists list - safely extract artist names
+    final artistsStr = (s.artists.isNotEmpty)
+        ? s.artists
+        .map((a) => a.artistname)
+        .where((n) => n.isNotEmpty)
+        .join(', ')
+        : 'Unknown Artist';
+
+    debugPrint('  Artists: $artistsStr');
+
+    return NowPlayingSong(
+      id: s.id,
+      title: s.title,
+      audioUrl: s.fileUrl,
+      coverImage: s.coverImage,
+      artists: artistsStr,
+    );
+  }
+
   /// Universal converter: Detects type at runtime
   static NowPlayingSong fromAny(dynamic s) {
     if (s is allSongModel.Song) {
@@ -194,5 +227,9 @@ class NowPlayingSong {
     if (s is userPlaylistModel.UserSong) {
       return NowPlayingSong.fromUserPlaylist(s);
     }
+    if (s is searchModel.SearchSong) {
+      return NowPlayingSong.fromSearchModel(s);
+    }
     throw Exception('Unsupported song type in fromAny: ${s.runtimeType}');
-  }}
+  }
+}

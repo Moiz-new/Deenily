@@ -4,10 +4,10 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Core/Constant/api_constant.dart';
-import '../../../models/searchresult_model.dart';
+import '../../../models/SearchResultResponse.dart'; // Change this import
 
 class SearchfilterApiservice {
-  Future<List<SearchresultModel>> fetchSongs({String? searchQuery}) async {
+  Future<List<SearchSong>> fetchSongs({String? searchQuery}) async { // Change return type
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('jwtToken');
 
@@ -29,10 +29,12 @@ class SearchfilterApiservice {
       },
     );
 
+    print(response.body);
+
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
       final List<dynamic> songsData = data['songs'] ?? [];
-      return songsData.map((e) => SearchresultModel.fromJson(e)).toList();
+      return songsData.map((e) => SearchSong.fromJson(e)).toList(); // Change this line
     } else if (response.statusCode == 401) {
       throw Exception("Unauthorized: Invalid or expired token");
     } else {

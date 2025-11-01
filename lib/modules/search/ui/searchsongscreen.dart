@@ -1,14 +1,13 @@
 import 'package:deenily/l10n/app_localizations.dart';
 import 'package:deenily/provider/PlayerStateProvider.dart';
-import 'package:deenily/provider/SongsStateProvider.dart';
 import 'package:deenily/screens/mini_player.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:cached_network_image/cached_network_image.dart'; // ADD THIS
-import 'dart:async'; // ADD THIS for debouncing
+import 'package:cached_network_image/cached_network_image.dart';
+import 'dart:async';
 import '../../../Core/Constant/app_color.dart';
-import '../../../provider/app_state_provider.daet.dart';
 import '../../../provider/searchprovider.dart';
+import '../../../models/now_playing_model.dart';
 
 class SongsScreen extends StatefulWidget {
   final bool autoFocus;
@@ -22,13 +21,12 @@ class SongsScreen extends StatefulWidget {
 class _SongsScreenState extends State<SongsScreen> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
-  Timer? _debounce; // For search debouncing
 
   @override
   void initState() {
     super.initState();
 
-    // Delay initial fetch to prevent ANR
+    // Fetch songs on init
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(milliseconds: 200), () {
         if (mounted) {
@@ -37,7 +35,7 @@ class _SongsScreenState extends State<SongsScreen> {
       });
     });
 
-    // Auto focus search bar with delay
+    // Auto focus search bar
     if (widget.autoFocus) {
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) {
@@ -46,42 +44,30 @@ class _SongsScreenState extends State<SongsScreen> {
       });
     }
 
-    // Debounced search listener
+    // Add listener for search
     _searchController.addListener(_onSearchChanged);
   }
 
   @override
   void dispose() {
-    _debounce?.cancel();
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     _focusNode.dispose();
     super.dispose();
   }
 
-  // Debounced search - prevents too many API calls
   void _onSearchChanged() {
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    if (mounted) {
+      setState(() {}); // Update UI for clear button visibility
 
-    _debounce = Timer(const Duration(milliseconds: 500), () {
-      if (mounted) {
-        setState(() {}); // Update UI for clear button
+      final query = _searchController.text.trim();
+      final provider = Provider.of<Searchprovider>(context, listen: false);
 
-        final query = _searchController.text.trim();
-        if (query.length >= 3) {
-          // Only search if 3+ characters
-          final provider = Provider.of<Searchprovider>(context, listen: false);
-          provider.searchAllFields(query);
-        } else if (query.isEmpty) {
-          // Clear search if empty
-          final provider = Provider.of<Searchprovider>(context, listen: false);
-          provider.clearSearch();
-        }
-      }
-    });
+      // Provider handles debouncing internally
+      provider.searchAllFields(query);
+    }
   }
 
-  // Fetch songs with timeout
   Future<void> _fetchSongsWithTimeout() async {
     if (!mounted) return;
 
@@ -102,7 +88,7 @@ class _SongsScreenState extends State<SongsScreen> {
       );
     } catch (e) {
       if (mounted) {
-        print('Error fetching songs: $e');
+        debugPrint('Error fetching songs: $e');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Failed to load songs'),
@@ -132,7 +118,6 @@ class _SongsScreenState extends State<SongsScreen> {
         centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
-          // Refresh button
           IconButton(
             icon: const Icon(Icons.refresh, color: Colors.white),
             onPressed: _fetchSongsWithTimeout,
@@ -152,7 +137,7 @@ class _SongsScreenState extends State<SongsScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              // Styled Search Bar
+              // Search Bar
               Padding(
                 padding: const EdgeInsets.all(15),
                 child: Container(
@@ -217,13 +202,13 @@ class _SongsScreenState extends State<SongsScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                   child: Row(
-                    children: [
-                      const Icon(
+                    children: const [
+                      Icon(
                         Icons.info_outline,
                         color: Colors.white54,
                         size: 16,
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8),
                       Text(
                         "Type at least 3 characters to search",
                         style: TextStyle(
@@ -297,6 +282,7 @@ class _SongsScreenState extends State<SongsScreen> {
                       final song = provider.songs[index];
                       final artistNames = song.artists
                           .map((a) => a.artistname)
+                          .where((name) => name.isNotEmpty)
                           .join(', ');
 
                       return Container(
@@ -309,36 +295,7 @@ class _SongsScreenState extends State<SongsScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: ListTile(
-                          onTap: () async {
-                            try {
-                              final appState = Provider.of<PlayerStateProvider>(
-                                context,
-                                listen: false,
-                              );
-
-                              // Set the search results as playlist
-                              await appState.setAllSongsPlaylist(
-                                provider.songs.map((s) {
-                                  // Convert SearchSong to NowPlayingSong if needed
-                                  // Or directly use if types are compatible
-                                  return s;
-                                }).toList(),
-                                startIndex: index,
-                              );
-
-                              await appState.playSong(index);
-                            } catch (e) {
-                              print('Error playing song: $e');
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Failed to play song'),
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                              }
-                            }
-                          },
+                          onTap: () => _playSong(context, index),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 8,
@@ -399,7 +356,7 @@ class _SongsScreenState extends State<SongsScreen> {
                               fontSize: 13,
                             ),
                           ),
-                          trailing: Icon(
+                          trailing: const Icon(
                             Icons.play_circle_outline,
                             color: Colors.white70,
                             size: 28,
@@ -416,5 +373,54 @@ class _SongsScreenState extends State<SongsScreen> {
       ),
       bottomNavigationBar: const MiniPlayer(),
     );
+  }
+
+  Future<void> _playSong(BuildContext context, int index) async {
+    try {
+      final searchProvider = Provider.of<Searchprovider>(context, listen: false);
+      final playerProvider = Provider.of<PlayerStateProvider>(context, listen: false);
+
+      // Validate that we have songs
+      if (searchProvider.songs.isEmpty) {
+        throw Exception('No songs available to play');
+      }
+
+      // Convert SearchresultModel objects to NowPlayingSong using factory method
+      final nowPlayingSongs = searchProvider.songs
+          .map((searchSong) => NowPlayingSong.fromSearchModel(searchSong))
+          .toList();
+
+      debugPrint('🎵 Playing song ${index + 1} of ${nowPlayingSongs.length}');
+      debugPrint('   Title: ${nowPlayingSongs[index].title}');
+      debugPrint('   Artists: ${nowPlayingSongs[index].artists}');
+      debugPrint('   Audio URL: ${nowPlayingSongs[index].audioUrl}');
+
+      // Set playlist and play
+      await playerProvider.setAllSongsPlaylist(
+        nowPlayingSongs,
+        startIndex: index,
+      );
+
+      debugPrint('✅ Successfully started playback');
+
+    } catch (e, stackTrace) {
+      debugPrint('❌ Error playing song: $e');
+      debugPrint('Stack trace: $stackTrace');
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to play song: ${e.toString()}'),
+            duration: const Duration(seconds: 3),
+            backgroundColor: Colors.red,
+            action: SnackBarAction(
+              label: 'Dismiss',
+              textColor: Colors.white,
+              onPressed: () {},
+            ),
+          ),
+        );
+      }
+    }
   }
 }

@@ -344,6 +344,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final token = context.read<AuthStateProvider>().jwtToken;
 
+      print('Tokennnnnnnnnnnn$token');
+
       final prefs = await SharedPreferences.getInstance();
       final savedMobile = prefs.getString('mobile_number');
       final savedName = prefs.getString('user_name');
