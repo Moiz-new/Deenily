@@ -75,15 +75,15 @@ class FavoritesStateProvider extends ChangeNotifier {
       _favoriteSongs = songs;
       _favoriteSongIds
         ..clear()
-        ..addAll(songs.map((s) => s.id)); // ✅ sync IDs
+        ..addAll(songs.map((s) => s.id));
 
-      notifyListeners(); // ✅ Important: trigger rebuild immediately
+      notifyListeners();
     } catch (e) {
       _favoriteSongs = [];
       debugPrint('Error fetching favorites: $e');
     } finally {
       _favoritesLoading = false;
-      notifyListeners(); // ✅ keep this too (for loading state)
+      notifyListeners();
     }
   }
 
@@ -117,53 +117,26 @@ class FavoritesStateProvider extends ChangeNotifier {
     if (_jwtToken.isEmpty) return;
     if (_favoriteLoadingIds.contains(songId)) return;
 
-    // Safely parse the String ID to an int.
-    final int? songIdInt = int.tryParse(songId);
-
-    if (songIdInt == null || songIdInt <= 0) {
-      debugPrint('Error: Cannot parse songId "$songId" to a valid integer for removal.');
-      return;
-    }
-
     _favoriteLoadingIds.add(songId);
     notifyListeners();
 
     try {
-      // ✅ FIXED LINE: Passing the correctly parsed integer.
+      // ✅ Keep ID as string — don’t parse to int.
       final ids = await FavoriteSongService.removeFavoriteSong(songId);
-      _favoriteSongIds.clear();
-      _favoriteSongIds.addAll(ids);
 
+      _favoriteSongIds
+        ..clear()
+        ..addAll(ids);
+
+      // ✅ Remove by string match
       _favoriteSongs.removeWhere((song) => song.id == songId);
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList('favoriteSongs', _favoriteSongIds.toList());
+
+      debugPrint('✅ Song removed successfully: $songId');
     } catch (e) {
-      debugPrint('Error removing favorite song: $e');
-    } finally {
-      _favoriteLoadingIds.remove(songId);
-      notifyListeners();
-    }
-  }
-
-  Future<void> removeFfavoriteSong(String songId) async {
-    if (_jwtToken.isEmpty) return;
-    if (_favoriteLoadingIds.contains(songId)) return;
-
-    _favoriteLoadingIds.add(songId);
-    notifyListeners();
-
-    try {
-      final ids = await FavoriteSongService.removeFavoriteSong(songId);
-      _favoriteSongIds.clear();
-      _favoriteSongIds.addAll(ids);
-
-      _favoriteSongs.removeWhere((song) => song.id == songId);
-
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList('favoriteSongs', _favoriteSongIds.toList());
-    } catch (e) {
-      debugPrint('Error removing favorite song: $e');
+      debugPrint('❌ Error removing favorite song: $e');
     } finally {
       _favoriteLoadingIds.remove(songId);
       notifyListeners();

@@ -20,13 +20,11 @@ class AuthStateProvider extends ChangeNotifier {
   bool _onboardingCompleted = false;
   bool _loading = false;
   Timer? _splashTimer;
-
   String _phoneNumber = '';
   String _userid = '';
   String _jwtToken = '';
   bool _deletingAccount = false;
 
-  // Getters
   bool get showSplash => _showSplash;
 
   bool get languageSelected => _languageSelected;
@@ -47,26 +45,12 @@ class AuthStateProvider extends ChangeNotifier {
 
   bool get deletingAccount => _deletingAccount;
 
-  // Setters for internal use
   set jwtToken(String value) {
     _jwtToken = value;
   }
 
   set authMethod(AuthMethod value) {
     _authMethod = value;
-  }
-
-  // Future<void> init() async {
-  //   await _loadFromPrefs();
-  //   _startSplashTimer();
-  // }
-
-  void _startSplashTimer() {
-    _splashTimer?.cancel();
-    _splashTimer = Timer(const Duration(seconds: 2), () {
-      _showSplash = false;
-      notifyListeners();
-    });
   }
 
   void finishSplash() {
@@ -77,22 +61,6 @@ class AuthStateProvider extends ChangeNotifier {
 
   void setLoading(bool value) {
     _loading = value;
-    notifyListeners();
-  }
-
-  Future<void> _loadFromPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    _languageSelected = prefs.getBool('languageSelected') ?? false;
-    _isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-    _onboardingCompleted = prefs.getBool('onboardingCompleted') ?? false;
-    _jwtToken = prefs.getString('jwtToken') ?? '';
-
-    final authString = prefs.getString('authMethod') ?? 'none';
-    _authMethod = AuthMethod.values.firstWhere(
-      (m) => m.toString() == 'AuthMethod.$authString',
-      orElse: () => AuthMethod.none,
-    );
-
     notifyListeners();
   }
 
@@ -153,39 +121,6 @@ class AuthStateProvider extends ChangeNotifier {
     await prefs.setBool('onboardingCompleted', true);
     notifyListeners();
   }
-
-  // LOGOUT METHOD - Updated to stop player and clear all data
-  // Future<void> logout(BuildContext context) async {
-  //   try {
-  //     // Stop the audio player
-  //     final playerState = context.read<PlayerStateProvider>();
-  //     await playerState.playerServicee.audioPlayer.stop();
-  //     await playerState.playerServicee.audioPlayer.setAudioSource(
-  //       ConcatenatingAudioSource(children: []),
-  //     );
-  //
-  //     // Clear local state
-  //     _jwtToken = '';
-  //     _isLoggedIn = false;
-  //     _authMethod = AuthMethod.none;
-  //     _phoneNumber = '';
-  //     _userid = '';
-  //
-  //     // Clear SharedPreferences
-  //     final prefs = await SharedPreferences.getInstance();
-  //     await prefs.clear();
-  //
-  //     // Sign out from Firebase and Google
-  //     await FirebaseAuth.instance.signOut();
-  //     await GoogleSignIn().signOut();
-  //
-  //     // Notify listeners
-  //     notifyListeners();
-  //   } catch (e) {
-  //     debugPrint('Error during logout: $e');
-  //     rethrow;
-  //   }
-  // }
 
   Future<bool> deleteAccount(BuildContext context) async {
     debugPrint('🟡 Step 1: Starting deleteAccount()');
