@@ -7,8 +7,10 @@ import '../utils/logger_utils.dart';
 class AdService {
 
   Future<AdModel?> getUserAd({required String token}) async {
+    print("📡 Fetching ad...");
     final url = Uri.parse(ApiConstant.baseUrl + ApiConstant.adsEndpoint);
-    LoggerUtil.info('GET $url', tag: 'AdService');
+    print("🌐 URL: $url");
+    print("🔑 Token: $token");
 
     try {
       final response = await http.get(
@@ -19,22 +21,30 @@ class AdService {
         },
       );
 
-      LoggerUtil.info('Response Code: ${response.statusCode}', tag: 'AdService');
-      LoggerUtil.info('Response Body: ${response.body}', tag: 'AdService');
+      print("📥 Response received!");
+      print("📊 Status Code: ${response.statusCode}");
+      print("🧾 Body: ${response.body}");
 
       if (response.statusCode == 200) {
+        print("✅ Status 200 — parsing response...");
         final data = json.decode(response.body);
+        print("🧠 Parsed JSON: $data");
+
         if (data['success'] == true && data['ad'] != null) {
+          print("🎯 Ad found! Creating AdModel...");
           return AdModel.fromJson(data);
         } else {
-          LoggerUtil.info('No ad found in response', tag: 'AdService');
+          print("⚠️ No ad found or success=false");
         }
       } else {
-        LoggerUtil.info('Failed to fetch ad: ${response.statusCode}', tag: 'AdService');
+        print("❌ Failed to fetch ad. Status: ${response.statusCode}");
+        print("🚨 Response Body: ${response.body}");
       }
     } catch (e) {
-      LoggerUtil.info('Error fetching ad: $e', tag: 'AdService');
+      print("💥 Exception occurred: $e");
     }
+
+    print("🔚 Returning null (no ad)");
     return null;
   }
 }

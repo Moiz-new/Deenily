@@ -20,11 +20,46 @@ class MixedSongsScren extends StatefulWidget {
 class _MixedSongsScrenState extends State<MixedSongsScren> {
   MixedSong? playlist;
 
+  final ScrollController _scrollController = ScrollController();
+  int _itemsPerPage = 10;
+  int _currentMax = 10;
+  bool _isLoadingMore = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final provider = Provider.of<MixedSongProvider>(context, listen: false);
     playlist = provider.getPlaylistById(widget.playlistId);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_handleScroll);
+  }
+
+  void _handleScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200 &&
+        !_isLoadingMore) {
+      _loadMore();
+    }
+  }
+
+  void _loadMore() {
+    final totalSongs = playlist?.songs.length ?? 0;
+    if (_currentMax < totalSongs) {
+      setState(() {
+        _isLoadingMore = true;
+      });
+
+      Future.delayed(const Duration(milliseconds: 500), () {
+        setState(() {
+          _currentMax = (_currentMax + _itemsPerPage).clamp(0, totalSongs);
+          _isLoadingMore = false;
+        });
+      });
+    }
   }
 
   @override
@@ -68,18 +103,35 @@ class _MixedSongsScrenState extends State<MixedSongsScren> {
           ),
         )
             : ListView.builder(
+          controller: _scrollController,
           padding: const EdgeInsets.all(16),
-          itemCount: songs.length,
+          itemCount: (_currentMax < songs.length
+              ? _currentMax
+              : songs.length) +
+              1,
           itemBuilder: (context, index) {
+            if (index >= songs.length) {
+              // Show loading spinner at end
+              return _isLoadingMore
+                  ? const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: Center(
+                  child: CircularProgressIndicator(
+                      color: Colors.white),
+                ),
+              )
+                  : const SizedBox.shrink();
+            }
+
             final song = songs[index];
             return GestureDetector(
-              onTap: () async{
-                final appState = Provider.of<PlayerStateProvider>(context, listen: false);
+              onTap: () async {
+                final appState = Provider.of<PlayerStateProvider>(
+                  context,
+                  listen: false,
+                );
                 await appState.setMixedSong(songs, startIndex: index);
                 await appState.playSong(index);
-
-                // TODO: Play song using your audio player
-                print("Play song: ${song.title}");
               },
               child: Container(
                 margin: const EdgeInsets.only(bottom: 16),
@@ -92,8 +144,11 @@ class _MixedSongsScrenState extends State<MixedSongsScren> {
                         width: 60,
                         height: 60,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            Container(width: 60, height: 60, color: Colors.grey),
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 60,
+                          height: 60,
+                          color: Colors.grey,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -111,7 +166,9 @@ class _MixedSongsScrenState extends State<MixedSongsScren> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            song.artists.map((a) => a.artistName).join(", "),
+                            song.artists
+                                .map((a) => a.artistName)
+                                .join(", "),
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 14,
@@ -129,5 +186,11 @@ class _MixedSongsScrenState extends State<MixedSongsScren> {
       ),
       bottomNavigationBar: const MiniPlayer(),
     );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 }

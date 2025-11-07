@@ -2,13 +2,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:deenily/l10n/app_localizations.dart';
 
-class LanguageChangeController with ChangeNotifier{
+class LanguageChangeController with ChangeNotifier {
+  Locale? _appLocale;
 
-  Locale? _appLocale ;
   Locale? get appLocale => _appLocale;
 
   LanguageChangeController({Locale? initialLocale})
-      : _appLocale = initialLocale ?? const Locale('en');
+    : _appLocale = initialLocale ?? const Locale('en');
 
   Future<void> _loadLocale() async {
     final prefs = await SharedPreferences.getInstance();
@@ -23,7 +23,6 @@ class LanguageChangeController with ChangeNotifier{
     await prefs.setString('language_code', type.languageCode);
     notifyListeners();
   }
-
 
   // Helper to get language name for radio button
   String get languageName {

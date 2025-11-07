@@ -9,15 +9,13 @@ import '../../models/songs_model.dart';
 
 /// Get all songs
 
-Future<List<Song>> fetchSongs() async {
+Future<List<Song>> fetchSongs({int page = 1}) async {
   final prefs = await SharedPreferences.getInstance();
   final token = prefs.getString('jwtToken');
 
-  if (token == null) {
-    throw Exception('No token found');
-  }
+  if (token == null) throw Exception('No token found');
 
-  final url = Uri.parse(ApiConstant.baseUrl + ApiConstant.allsongs);
+  final url = Uri.parse('${ApiConstant.baseUrl}${ApiConstant.allsongs}?page=$page');
 
   final response = await http.get(
     url,
@@ -27,7 +25,6 @@ Future<List<Song>> fetchSongs() async {
     },
   );
 
-  print("AlllllllSongssssssss${response.body}");
   if (response.statusCode == 200) {
     final List<dynamic> data = json.decode(response.body)['songs'];
     return data.map((json) => Song.fromJson(json)).toList();

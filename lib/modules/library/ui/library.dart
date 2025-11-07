@@ -9,9 +9,7 @@ import 'package:deenily/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../../../Core/Constant/app_color.dart';
 import '../../../provider/FavoritesStateProvider.dart';
-import '../../../provider/app_state_provider.daet.dart';
 import '../../../provider/playlist_provider.dart';
-import 'all_playlist.dart';
 import '../model/userplaylist_model.dart';
 
 class Library extends StatefulWidget {
@@ -31,36 +29,65 @@ class _LibraryState extends State<Library> with AutomaticKeepAliveClientMixin {
   @override
   void initState() {
     super.initState();
-    _loadData();
-  }
-
-  void _loadData() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
 
-      final appState = context.read<AuthStateProvider>();
-      final playlistProvider = context.read<PlaylistProvider>();
-      playlistProvider.fetchUserPlaylists(appState);
-      context.read<FollowingArtistProvider>().fetchFollowingArtists(appState);
-      context.read<FavoritesStateProvider>().fetchFavoriteSongs();
+      _loadData(); // Load once after the first frame
     });
   }
 
-  // Public method to refresh data - can be called from parent
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // Check if Library tab became active again
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final isCurrentTab = ModalRoute.of(context)?.isCurrent ?? false;
+      if (isCurrentTab) {
+        _loadData(); // refresh when tab becomes active
+      }
+    });
+  }
+
+
+  Future<void> _loadData() async {
+    if (!mounted) return;
+
+    final appState = context.read<AuthStateProvider>();
+    final playlistProvider = context.read<PlaylistProvider>();
+    final artistProvider = context.read<FollowingArtistProvider>();
+    final favProvider = context.read<FavoritesStateProvider>();
+
+    // Load all in parallel
+    await Future.wait([
+      playlistProvider.fetchUserPlaylists(appState),
+      artistProvider.fetchFollowingArtists(appState),
+      favProvider.fetchFavoriteSongs(),
+    ]);
+
+    if (mounted) {
+      setState(() {}); // <- this ensures rebuild after data arrives
+    }
+  }
+
+  Future<void> _onRefresh() async {
+    await _loadData(); // Reuse same logic
+  }
+
+
   void refreshData() {
     if (mounted) {
       _loadData();
     }
   }
 
-  Future<void> _onRefresh() async {
-    final appState = context.read<AuthStateProvider>();
-    await Future.wait([
-      context.read<PlaylistProvider>().fetchUserPlaylists(appState),
-      context.read<FollowingArtistProvider>().fetchFollowingArtists(appState),
-      context.read<FavoritesStateProvider>().fetchFavoriteSongs(),
-    ]);
-  }
+  // Future<void> _onRefresh() async {
+  //   final appState = context.read<AuthStateProvider>();
+  //   await Future.wait([
+  //     context.read<PlaylistProvider>().fetchUserPlaylists(appState),
+  //     context.read<FollowingArtistProvider>().fetchFollowingArtists(appState),
+  //     context.read<FavoritesStateProvider>().fetchFavoriteSongs(),
+  //   ]);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +155,6 @@ class _LibraryState extends State<Library> with AutomaticKeepAliveClientMixin {
                 ),
                 const SizedBox(height: 10),
 
-                // Favorite Songs
                 Consumer<FavoritesStateProvider>(
                   builder: (context, favoritesProvider, _) {
                     return InkWell(

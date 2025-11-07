@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:deenily/Core/utils/colorloader.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
+import 'package:deenily/screens/language_choose_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:deenily/l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,6 +16,7 @@ import '../../Core/Constant/app_color.dart';
 import '../../Core/utils/logger_utils.dart';
 import '../../provider/app_state_provider.daet.dart';
 import '../auth/auth_service/number_signin_service.dart';
+import 'package:http/http.dart' as http;
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -33,6 +37,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   final firebase_auth.FirebaseAuth _auth = firebase_auth.FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
+
+  bool get isEmailLinked => email.isNotEmpty;
 
   @override
   void initState() {
@@ -174,46 +180,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    if (!isPhoneLogin)
-                      Row(
-                        children: [
-                          Text(
-                            AppLocalizations.of(context)!.email,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.grey,
-                              fontSize: 18,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              displayEmail,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
                     const SizedBox(height: 20),
+
+                    // 📱 Mobile number display
                     Row(
                       children: [
-                        Text(
-                          AppLocalizations.of(context)!.phone,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.grey,
-                            fontSize: 18,
-                          ),
+                        const Icon(
+                          Icons.phone_android,
+                          color: Colors.white70,
+                          size: 20,
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          phone.isNotEmpty
-                              ? phone
-                              : AppLocalizations.of(context)!.nonumber,
+                          phone.isNotEmpty ? phone : 'No number',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -221,6 +200,131 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ],
                     ),
+
+                    // 📧 Show linked email below phone (only if linked)
+                    if (email.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.email_outlined,
+                            color: Colors.white70,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              email,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 17,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+
+                    const SizedBox(height: 30),
+
+                    // ✨ Stylish “Add Email / Email Linked” button
+                    GestureDetector(
+                      onTap:
+                          isEmailLinked
+                              ? null
+                              : () async {
+                                final token =
+                                    context.read<AuthStateProvider>().jwtToken;
+
+                                if (token.isEmpty) {
+                                  _showAnimatedSnackBar(
+                                    context,
+                                    success: false,
+                                    message: 'Please login first',
+                                  );
+                                  return;
+                                }
+
+                                final linkedEmail = await GoogleAuthService()
+                                    .linkGoogleEmail(token);
+
+                                if (linkedEmail != null && mounted) {
+                                  final prefs =
+                                      await SharedPreferences.getInstance();
+                                  await prefs.setString(
+                                    'user_email',
+                                    linkedEmail,
+                                  );
+
+                                  setState(() => email = linkedEmail);
+
+                                  _showAnimatedSnackBar(
+                                    context,
+                                    success: true,
+                                    message: 'Email linked successfully!',
+                                  );
+                                } else {
+                                  _showAnimatedSnackBar(
+                                    context,
+                                    success: false,
+                                    message: 'Failed to link Google email.',
+                                  );
+                                }
+                              },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors:
+                                isEmailLinked
+                                    ? [
+                                      Colors.greenAccent.shade400,
+                                      Colors.green.shade700,
+                                    ] // ✅ linked = green
+                                    : [
+                                      Colors.blueAccent.shade400,
+                                      Colors.blue.shade800,
+                                    ], // 💙 not linked = blue
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            if (!isEmailLinked)
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.3),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              isEmailLinked ? Icons.verified : Icons.link,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              isEmailLinked
+                                  ? 'Email Linked'
+                                  : 'Link Google Email',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
                     /*const SizedBox(height: 40),
                 // LOGOUT BUTTON
                 ElevatedButton.icon(
@@ -308,14 +412,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // Call the logout method from AuthStateProvider
       // This will handle stopping the player and clearing all data
       final authState = context.read<AuthStateProvider>();
-      await authState.logout(context);
+      authState.logout(context);
 
       if (mounted) {
         setState(() => loading = false);
 
         // Navigate to language selection screen (first screen)
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          '/', // Root route - replace with your actual first screen route
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const LanguageChooseScreen()),
           (route) => false,
         );
 
@@ -804,5 +908,75 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
 
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+}
+
+class GoogleAuthService {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final String _saveUserUrl =
+      'https://api.deenily.com/api/google/save-google-user';
+
+  Future<String?> linkGoogleEmail(String token) async {
+    try {
+      // 🔹 Step 1: Google Sign-In
+      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) {
+        debugPrint('❌ Google sign-in cancelled.');
+        return null;
+      }
+
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
+
+      // 🔹 Step 2: Sign in to Firebase (optional)
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+      final userCredential = await _auth.signInWithCredential(credential);
+      final user = userCredential.user;
+      if (user == null) {
+        debugPrint('❌ Firebase user is null');
+        return null;
+      }
+
+      // 🔹 Step 3: Prepare request body
+      final body = {
+        'uid': user.uid,
+        'email': user.email ?? '',
+        'name': user.displayName ?? '',
+        'photoUrl': user.photoURL ?? '',
+      };
+
+      debugPrint('📤 Sending: ${jsonEncode(body)}');
+
+      // 🔹 Step 4: Call your API with token
+      final response = await http.post(
+        Uri.parse(_saveUserUrl),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token', // ✅ Add token for logged-in user
+        },
+        body: jsonEncode(body),
+      );
+
+      debugPrint('📥 Response (${response.statusCode}): ${response.body}');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['success'] == true && data['data'] != null) {
+          // ✅ Return email from response
+          return data['data']['email']?.toString();
+        } else {
+          debugPrint('⚠️ Invalid response data');
+        }
+      } else {
+        debugPrint('❌ Failed: ${response.statusCode}');
+      }
+    } catch (e) {
+      debugPrint('❌ Error linking Google account: $e');
+    }
+    return null;
   }
 }

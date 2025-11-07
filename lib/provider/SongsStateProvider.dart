@@ -23,34 +23,35 @@ import 'package:deenily/models/now_playing_model.dart' as userplaylistModel;
 
 class SongsStateProvider extends ChangeNotifier {
   List<NowPlayingSong> _allSongsPlaylist = [];
-  bool _allSongsLoading = false;
+  // bool _allSongsLoading = false;
   String _jwtToken = '';
   PlayerServicee? _playerServicee; // Add this
+  bool _allSongsLoading = false;
 
 
-  bool get allSongsLoading => _allSongsLoading;
-  List<NowPlayingSong> get allSongs => _allSongsPlaylist;
+  // bool get allSongsLoading => _allSongsLoading;
+  // List<NowPlayingSong> get allSongs => _allSongsPlaylist;
 
   void setJwtToken(String token) {
     _jwtToken = token;
   }
 
-  Future<void> fetchAllSongs() async {
-    _allSongsLoading = true;
-    notifyListeners();
-
-    try {
-      final songs = await fetchSongs();
-      if (songs.isNotEmpty && songs.first is Song) {
-        _allSongsPlaylist = songs.map((s) => NowPlayingSong.fromAllModel(s as Song)).toList();
-      }
-    } catch (e) {
-      debugPrint("Error fetching all songs: $e");
-    } finally {
-      _allSongsLoading = false;
-      notifyListeners();
-    }
-  }
+  // Future<void> fetchAllSongs() async {
+  //   _allSongsLoading = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final songs = await fetchSongs();
+  //     if (songs.isNotEmpty && songs.first is Song) {
+  //       _allSongsPlaylist = songs.map((s) => NowPlayingSong.fromAllModel(s as Song)).toList();
+  //     }
+  //   } catch (e) {
+  //     debugPrint("Error fetching all songs: $e");
+  //   } finally {
+  //     _allSongsLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   Future<void> refreshCurrentSongData() async {
     if (_playerServicee == null || _playerServicee!.getSongs.isEmpty) return;
@@ -83,6 +84,45 @@ class SongsStateProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('Error fetching songs in background: $e');
       return [];
+    }
+  }
+
+  List<NowPlayingSong> get allSongs => _allSongsPlaylist;
+  bool get allSongsLoading => _allSongsLoading;
+  bool get isFetchingMore => _isFetchingMore;
+  bool _isFetchingMore = false;
+  bool _hasMore = true;
+  int _currentPage = 1;
+
+  Future<void> fetchAllSongs({bool loadMore = false}) async {
+    if (loadMore) {
+      if (_isFetchingMore || !_hasMore) return;
+      _isFetchingMore = true;
+    } else {
+      _allSongsLoading = true;
+      _currentPage = 1;
+      _hasMore = true;
+      _allSongsPlaylist.clear();
+    }
+
+    notifyListeners();
+
+    try {
+      final songs = await fetchSongs(page: _currentPage); // 👈 pass page param
+      if (songs.isNotEmpty) {
+        _allSongsPlaylist.addAll(
+          songs.map((s) => NowPlayingSong.fromAllModel(s)).toList(),
+        );
+        _currentPage++;
+      } else {
+        _hasMore = false;
+      }
+    } catch (e) {
+      debugPrint("Error fetching songs: $e");
+    } finally {
+      _allSongsLoading = false;
+      _isFetchingMore = false;
+      notifyListeners();
     }
   }
 }

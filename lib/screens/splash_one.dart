@@ -18,26 +18,25 @@ class SplashOne extends StatefulWidget {
 }
 
 class _SplashOneState extends State<SplashOne> {
-
   @override
   void initState() {
     super.initState();
     Future.delayed(const Duration(seconds: 2), () {
-
-     // Navigator.push(context, MaterialPageRoute(builder: (context) => LanguageChooseScreen(),));
-       context.read<AuthStateProvider>().finishSplash();
+      // Navigator.push(context, MaterialPageRoute(builder: (context) => LanguageChooseScreen(),));
+      context.read<AuthStateProvider>().finishSplash();
     });
   }
 
   Future<void> _initApp() async {
     try {
       // request permissions AFTER splash UI is visible
-      final statuses = await [
-        Permission.storage,
-        Permission.manageExternalStorage,
-        // if Permission.audio isn't recognized in your version, use Permission.microphone
-        Permission.microphone,
-      ].request();
+      final statuses =
+          await [
+            Permission.storage,
+            Permission.manageExternalStorage,
+            // if Permission.audio isn't recognized in your version, use Permission.microphone
+            Permission.microphone,
+          ].request();
 
       // optional: check statuses and handle denied/permanentlyDenied cases
       // e.g. if (statuses[Permission.storage]?.isDenied ?? true) { ... }
@@ -50,6 +49,7 @@ class _SplashOneState extends State<SplashOne> {
       if (mounted) context.read<AuthStateProvider>().finishSplash();
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -65,9 +65,9 @@ class _SplashOneState extends State<SplashOne> {
                 colors: [
                   AppColor.backgound_u,
                   AppColor.backgound_l,
+
                   // Color(0xFF453772),
                   // Color(0xFF0E0E0E),
-
                 ],
               ),
             ),

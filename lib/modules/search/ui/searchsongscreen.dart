@@ -61,7 +61,7 @@ class _SongsScreenState extends State<SongsScreen> {
       setState(() {}); // Update UI for clear button visibility
 
       final query = _searchController.text.trim();
-      final provider = Provider.of<Searchprovider>(context, listen: false);
+      final provider = Provider.of<SearchProvider>(context, listen: false);
 
       // Provider handles debouncing internally
       provider.searchAllFields(query);
@@ -72,7 +72,7 @@ class _SongsScreenState extends State<SongsScreen> {
     if (!mounted) return;
 
     try {
-      final provider = Provider.of<Searchprovider>(context, listen: false);
+      final provider = Provider.of<SearchProvider>(context, listen: false);
       await provider.fetchSongs().timeout(
         const Duration(seconds: 10),
         onTimeout: () {
@@ -101,7 +101,7 @@ class _SongsScreenState extends State<SongsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<Searchprovider>(context);
+    final provider = Provider.of<SearchProvider>(context);
 
     return Scaffold(
       backgroundColor: AppColor.backgound_u,
@@ -176,7 +176,7 @@ class _SongsScreenState extends State<SongsScreen> {
                         GestureDetector(
                           onTap: () {
                             _searchController.clear();
-                            final provider = Provider.of<Searchprovider>(
+                            final provider = Provider.of<SearchProvider>(
                               context,
                               listen: false,
                             );
@@ -377,7 +377,7 @@ class _SongsScreenState extends State<SongsScreen> {
 
   Future<void> _playSong(BuildContext context, int index) async {
     try {
-      final searchProvider = Provider.of<Searchprovider>(context, listen: false);
+      final searchProvider = Provider.of<SearchProvider>(context, listen: false);
       final playerProvider = Provider.of<PlayerStateProvider>(context, listen: false);
 
       // Validate that we have songs

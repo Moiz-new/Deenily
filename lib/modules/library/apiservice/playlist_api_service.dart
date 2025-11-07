@@ -181,7 +181,7 @@ class PlaylistService {
     required String playlistId,
     required String token,
   }) async {
-    final url = Uri.parse(ApiConstant.baseUrl + 'playlist/$playlistId');
+    final url = Uri.parse('${ApiConstant.baseUrl}playlist/$playlistId');
     LoggerUtil.info('GET $url', tag: 'ApiClient');
 
     try {

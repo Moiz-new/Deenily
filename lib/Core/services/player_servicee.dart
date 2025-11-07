@@ -6,6 +6,12 @@ import 'package:audio_session/audio_session.dart';
 import '../../models/now_playing_model.dart';
 
 class PlayerServicee {
+  static final PlayerServicee _instance = PlayerServicee._internal();
+  factory PlayerServicee() => _instance;
+  PlayerServicee._internal() {
+    Future.microtask(() => _init());
+  }
+
   final AudioPlayer audioPlayer = AudioPlayer();
   List<NowPlayingSong> _playlist = [];
 
@@ -15,11 +21,11 @@ class PlayerServicee {
   bool _isDisposed = false;
   StreamSubscription? _playbackSubscription;
 
-  PlayerServicee() {
-    // Initialize asynchronously
-    Future.microtask(() => _init());
-  }
+  // PlayerServicee() {
+  //   Future.microtask(() => _init());
+  // }
 
+  // -------------------- INIT --------------------
   Future<void> _init() async {
     if (_isDisposed) return;
 
@@ -27,9 +33,7 @@ class PlayerServicee {
       final session = await AudioSession.instance;
       await session.configure(const AudioSessionConfiguration.music()).timeout(
         const Duration(seconds: 5),
-        onTimeout: () {
-          debugPrint('Audio session config timeout');
-        },
+        onTimeout: () => debugPrint('⚠️ Audio session config timeout'),
       );
 
       _playbackSubscription = audioPlayer.playbackEventStream.listen(
@@ -44,7 +48,7 @@ class PlayerServicee {
                 try {
                   await onAdTrigger!();
                 } catch (e) {
-                  debugPrint('Ad trigger failed: $e');
+                  debugPrint('⚠️ Ad trigger failed: $e');
                   await _playNextInternal();
                 }
               } else {
@@ -56,57 +60,66 @@ class PlayerServicee {
           }
         },
         onError: (error) {
-          debugPrint('Playback stream error: $error');
+          debugPrint('⚠️ Playback stream error: $error');
         },
       );
 
       _isInitialized = true;
+      debugPrint('🎧 PlayerServicee initialized');
     } catch (e) {
-      debugPrint('Error initializing PlayerServicee: $e');
+      debugPrint('❌ Error initializing PlayerServicee: $e');
     }
   }
 
+  // -------------------- STOP & CLEAR --------------------
   Future<void> stopAndClear() async {
+    if (_isDisposed) return;
     try {
       await audioPlayer.stop();
       await audioPlayer.setAudioSource(ConcatenatingAudioSource(children: []));
+      debugPrint('🛑 Player stopped and cleared');
     } catch (e) {
-      debugPrint('Error stopping player: $e');
+      debugPrint('⚠️ Error stopping player: $e');
     }
   }
 
+  // -------------------- STOP WHEN APP CLOSES --------------------
+  Future<void> stopAndDisposeOnAppClose() async {
+    if (_isDisposed) return;
+    try {
+      debugPrint('🧹 Cleaning up PlayerServicee on app close...');
+      await audioPlayer.stop();
+      await audioPlayer.dispose();
+      _isDisposed = true;
+      await _playbackSubscription?.cancel();
+      debugPrint('✅ Player fully stopped & disposed (app close)');
+    } catch (e) {
+      debugPrint('⚠️ Error disposing on app close: $e');
+    }
+  }
 
-  // Internal helper to move to next (without ad handling)
+  // -------------------- PLAYBACK CONTROL --------------------
   Future<void> _playNextInternal() async {
     if (_isDisposed) return;
 
     try {
       if (audioPlayer.hasNext) {
-        await audioPlayer.seekToNext().timeout(
-          const Duration(seconds: 3),
-          onTimeout: () {
-            debugPrint('Seek to next timeout');
-          },
-        );
+        await audioPlayer.seekToNext();
         await audioPlayer.play();
       } else {
-        // end of playlist - optionally stop or loop
         await audioPlayer.stop();
       }
     } catch (e) {
-      debugPrint('Error in _playNextInternal: $e');
+      debugPrint('⚠️ Error in _playNextInternal: $e');
     }
   }
 
-  // -------------------- Streams for UI --------------------
   Stream<PlayerState> get playerStateStream => audioPlayer.playerStateStream;
   Stream<Duration> get positionStream => audioPlayer.positionStream;
   Stream<Duration?> get durationStream => audioPlayer.durationStream;
   Stream<int?> get currentIndexStream => audioPlayer.currentIndexStream;
-  Stream<SequenceState?> get sequenceStateStream =>
-      audioPlayer.sequenceStateStream;
+  Stream<SequenceState?> get sequenceStateStream => audioPlayer.sequenceStateStream;
 
-  // -------------------- Playlist Info --------------------
   List<NowPlayingSong> get getSongs => List.unmodifiable(_playlist);
   int get currentIndex => audioPlayer.currentIndex ?? -1;
 
@@ -116,11 +129,8 @@ class PlayerServicee {
     return null;
   }
 
-  // -------------------- Playlist / Song Management --------------------
-  Future<void> setPlaylist(
-      List<NowPlayingSong> songs, {
-        int startIndex = 0,
-      }) async {
+  // -------------------- PLAYLIST SETUP --------------------
+  Future<void>  setPlaylist(List<NowPlayingSong> songs, {int startIndex = 0}) async {
     if (_isDisposed || songs.isEmpty) return;
 
     try {
@@ -139,39 +149,28 @@ class PlayerServicee {
 
       final concat = ConcatenatingAudioSource(children: audioSources);
 
-      await audioPlayer
-          .setAudioSource(
+      await audioPlayer.setAudioSource(
         concat,
         initialIndex: startIndex.clamp(0, songs.length - 1),
         initialPosition: Duration.zero,
-      )
-          .timeout(
-        const Duration(seconds: 10),
-        onTimeout: () {
-          debugPrint('Set audio source timeout');
-          throw TimeoutException('Audio source loading timeout');
-        },
       );
+
+      debugPrint('🎶 Playlist loaded with ${songs.length} songs');
     } catch (e) {
-      debugPrint('Error setting playlist: $e');
-      rethrow;
+      debugPrint('❌ Error setting playlist: $e');
     }
   }
 
+  // -------------------- SONG CONTROLS --------------------
   Future<void> playSong(int index) async {
     if (_isDisposed || _playlist.isEmpty) return;
     if (index < 0 || index >= _playlist.length) return;
 
     try {
-      await audioPlayer.seek(Duration.zero, index: index).timeout(
-        const Duration(seconds: 3),
-        onTimeout: () {
-          debugPrint('Seek timeout');
-        },
-      );
+      await audioPlayer.seek(Duration.zero, index: index);
       await audioPlayer.play();
     } catch (e) {
-      debugPrint('Error playing song: $e');
+      debugPrint('⚠️ Error playing song: $e');
     }
   }
 
@@ -185,17 +184,16 @@ class PlayerServicee {
         await audioPlayer.play();
       }
     } catch (e) {
-      debugPrint('Error toggling play/pause: $e');
+      debugPrint('⚠️ Error toggling play/pause: $e');
     }
   }
 
-  // Pause & resume helpers
   Future<void> pause() async {
     if (_isDisposed) return;
     try {
       await audioPlayer.pause();
     } catch (e) {
-      debugPrint('Error pausing: $e');
+      debugPrint('⚠️ Error pausing: $e');
     }
   }
 
@@ -204,7 +202,7 @@ class PlayerServicee {
     try {
       await audioPlayer.play();
     } catch (e) {
-      debugPrint('Error resuming: $e');
+      debugPrint('⚠️ Error resuming: $e');
     }
   }
 
@@ -213,71 +211,54 @@ class PlayerServicee {
     try {
       await audioPlayer.stop();
     } catch (e) {
-      debugPrint('Error stopping: $e');
+      debugPrint('⚠️ Error stopping: $e');
     }
   }
 
-  // -------------------- Next / Previous with Queue Support --------------------
+  // -------------------- NEXT / PREVIOUS --------------------
   Future<void> next({List<NowPlayingSong>? queue}) async {
     if (_isDisposed) return;
-
     try {
       if (queue != null) {
         await _replacePlaylistIfNeeded(queue, moveNext: true);
       } else if (audioPlayer.hasNext) {
-        await audioPlayer.seekToNext().timeout(
-          const Duration(seconds: 3),
-          onTimeout: () {
-            debugPrint('Next song timeout');
-          },
-        );
+        await audioPlayer.seekToNext();
         await audioPlayer.play();
       }
     } catch (e) {
-      debugPrint('Error in next: $e');
+      debugPrint('⚠️ Error in next: $e');
     }
   }
 
   Future<void> previous({List<NowPlayingSong>? queue}) async {
     if (_isDisposed) return;
-
     try {
       if (queue != null) {
         await _replacePlaylistIfNeeded(queue, moveNext: false);
       } else if (audioPlayer.hasPrevious) {
-        await audioPlayer.seekToPrevious().timeout(
-          const Duration(seconds: 3),
-          onTimeout: () {
-            debugPrint('Previous song timeout');
-          },
-        );
+        await audioPlayer.seekToPrevious();
         await audioPlayer.play();
       } else {
         await audioPlayer.seek(Duration.zero);
         await audioPlayer.play();
       }
     } catch (e) {
-      debugPrint('Error in previous: $e');
+      debugPrint('⚠️ Error in previous: $e');
     }
   }
 
-  Future<void> _replacePlaylistIfNeeded(
-      List<NowPlayingSong> newList, {
-        bool moveNext = true,
-      }) async {
+  // -------------------- PLAYLIST REPLACEMENT --------------------
+  Future<void> _replacePlaylistIfNeeded(List<NowPlayingSong> newList, {bool moveNext = true}) async {
     if (_isDisposed) return;
-
     try {
       final current = currentSong;
       final currentId = current?.id;
 
-      // If playlist changed, rebuild audio source
       if (_playlist.map((s) => s.id).join() != newList.map((s) => s.id).join()) {
         _playlist = List.from(newList);
 
-        final audioSources = newList
-            .map(
-              (s) => AudioSource.uri(
+        final audioSources = newList.map((s) {
+          return AudioSource.uri(
             Uri.parse(s.audioUrl),
             tag: MediaItem(
               id: s.id,
@@ -285,91 +266,88 @@ class PlayerServicee {
               title: s.title,
               artUri: Uri.tryParse(s.coverImage),
             ),
-          ),
-        )
-            .toList();
+          );
+        }).toList();
 
         final concat = ConcatenatingAudioSource(children: audioSources);
-
         int newIndex = _playlist.indexWhere((s) => s.id == currentId);
         if (newIndex < 0) newIndex = 0;
 
         if (moveNext) newIndex += 1;
         if (newIndex >= _playlist.length) newIndex = _playlist.length - 1;
 
-        await audioPlayer
-            .setAudioSource(concat, initialIndex: newIndex)
-            .timeout(
-          const Duration(seconds: 10),
-          onTimeout: () {
-            debugPrint('Replace playlist timeout');
-          },
-        );
+        await audioPlayer.setAudioSource(concat, initialIndex: newIndex);
       } else {
-        // same playlist, just move
-        if (moveNext) {
-          if (audioPlayer.hasNext) await audioPlayer.seekToNext();
+        if (moveNext && audioPlayer.hasNext) {
+          await audioPlayer.seekToNext();
+        } else if (!moveNext && audioPlayer.hasPrevious) {
+          await audioPlayer.seekToPrevious();
         } else {
-          if (audioPlayer.hasPrevious) {
-            await audioPlayer.seekToPrevious();
-          } else {
-            await audioPlayer.seek(Duration.zero);
-          }
+          await audioPlayer.seek(Duration.zero);
         }
       }
     } catch (e) {
-      debugPrint('Error replacing playlist: $e');
+      debugPrint('⚠️ Error replacing playlist: $e');
     }
   }
 
-  // -------------------- Replace Playlist Keeping Current --------------------
-  Future<void> replacePlaylistKeepingIndex(
-      List<NowPlayingSong> newList,
-      ) async {
+  // -------------------- DISPOSE --------------------
+  void dispose() {
+
+    if (_isDisposed) return;
+    debugPrint('🧹 PlayerServicee dispose() called');
+    _isDisposed = true;
+    _playbackSubscription?.cancel();
+    audioPlayer.stop();
+    audioPlayer.dispose();
+  }
+
+  Future<void> stopAndDisposeCompletely() async {
+    try {
+      await audioPlayer.stop();
+      await AudioService.stop(); // 🔥 ensures background notification is removed
+      await audioPlayer.dispose();
+      debugPrint('🛑 PlayerService fully stopped and disposed');
+    } catch (e) {
+      debugPrint('⚠️ Error stopping audio completely: $e');
+    }
+  }
+
+
+  Future<void> stopAndDisposeForLogout() async {
     if (_isDisposed) return;
 
     try {
-      final current = currentSong;
-      final currentId = current?.id;
+      // Stop immediately
+      await audioPlayer.stop();
 
-      _playlist = List.from(newList);
+      // Cancel subscriptions
+      await _playbackSubscription?.cancel();
 
-      final audioSources = newList
-          .map(
-            (s) => AudioSource.uri(
-          Uri.parse(s.audioUrl),
-          tag: MediaItem(
-            id: s.id,
-            album: s.artists,
-            title: s.title,
-            artUri: Uri.tryParse(s.coverImage),
-          ),
-        ),
-      )
-          .toList();
+      // Dispose the player
+      await audioPlayer.dispose();
 
-      final concat = ConcatenatingAudioSource(children: audioSources);
+      _isDisposed = true;
 
-      final newIndex = _playlist.indexWhere((s) => s.id == currentId);
-      await audioPlayer
-          .setAudioSource(
-        concat,
-        initialIndex: newIndex < 0 ? 0 : newIndex,
-      )
-          .timeout(
-        const Duration(seconds: 10),
-        onTimeout: () {
-          debugPrint('Replace playlist keeping index timeout');
-        },
-      );
+      debugPrint('🛑 PlayerService fully stopped (logout)');
     } catch (e) {
-      debugPrint('Error replacing playlist keeping index: $e');
+      debugPrint('⚠️ Error stopping player for logout: $e');
     }
   }
 
-  void dispose() {
+  Future<void> stopImmediately() async {
+    if (_isDisposed) return;
+
+    // Stop playback immediately
+    audioPlayer.stop();
+    await _playbackSubscription?.cancel();
+
+    // Dispose player
+    await audioPlayer.dispose();
     _isDisposed = true;
-    _playbackSubscription?.cancel();
-    audioPlayer.dispose();
+
+    debugPrint('🛑 Audio stopped immediately (logout)');
   }
+
+
 }

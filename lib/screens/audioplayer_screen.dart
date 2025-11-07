@@ -74,9 +74,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   Widget _buildLoadingScreen() {
     return const Scaffold(
       backgroundColor: AppColor.player_back1,
-      body: Center(
-        child: CircularProgressIndicator(color: Colors.white),
-      ),
+      body: Center(child: CircularProgressIndicator(color: Colors.white)),
     );
   }
 
@@ -93,11 +91,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     );
   }
 
-  Widget _buildPlayerScreen(
-      dynamic currentSong,
-      bool isFav,
-      bool hasNextSong,
-      ) {
+  Widget _buildPlayerScreen(dynamic currentSong, bool isFav, bool hasNextSong) {
     return Scaffold(
       appBar: _buildAppBar(),
       body: Container(
@@ -285,7 +279,11 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
               icon: Icons.skip_previous,
               size: 40,
               color: Colors.white,
-              onPressed: _controller.playerService.previous,
+              onPressed:
+                  !_controller.isProcessingAd
+                      ? _controller.handlePreviousClick
+                      : null,
+              isLoading: _controller.isProcessingAd,
             ),
 
             // Play/Pause
@@ -308,26 +306,27 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
             // Next
             _ControlButton(
               icon: Icons.skip_next,
+
               size: 40,
               color: hasNextSong ? Colors.white : Colors.white38,
               onPressed:
-              (hasNextSong && !_controller.isProcessingAd)
-                  ? _controller.handleNextClick
-                  : null,
+                  (hasNextSong && !_controller.isProcessingAd)
+                      ? _controller.handleNextClick
+                      : null,
               isLoading: _controller.isProcessingAd,
             ),
 
             // Loop
             _ControlButton(
               icon:
-              _controller.loopMode == LoopMode.one
-                  ? Icons.repeat_one
-                  : Icons.repeat,
+                  _controller.loopMode == LoopMode.one
+                      ? Icons.repeat_one
+                      : Icons.repeat,
               size: 30,
               color:
-              _controller.loopMode == LoopMode.off
-                  ? Colors.white
-                  : Colors.blue,
+                  _controller.loopMode == LoopMode.off
+                      ? Colors.white
+                      : Colors.blue,
               onPressed: _controller.cycleLoopMode,
             ),
           ],
@@ -357,16 +356,13 @@ class _AlbumArtImage extends StatelessWidget {
       imageUrl,
       fit: BoxFit.cover,
       width: double.infinity,
-      cacheWidth: 800, // Reduce memory usage
+      cacheWidth: 800,
+      // Reduce memory usage
       cacheHeight: 800,
       errorBuilder: (context, error, stackTrace) {
         return Container(
           color: Colors.grey[800],
-          child: const Icon(
-            Icons.music_note,
-            size: 100,
-            color: Colors.white54,
-          ),
+          child: const Icon(Icons.music_note, size: 100, color: Colors.white54),
         );
       },
       loadingBuilder: (context, child, loadingProgress) {
@@ -374,10 +370,10 @@ class _AlbumArtImage extends StatelessWidget {
         return Center(
           child: CircularProgressIndicator(
             value:
-            loadingProgress.expectedTotalBytes != null
-                ? loadingProgress.cumulativeBytesLoaded /
-                loadingProgress.expectedTotalBytes!
-                : null,
+                loadingProgress.expectedTotalBytes != null
+                    ? loadingProgress.cumulativeBytesLoaded /
+                        loadingProgress.expectedTotalBytes!
+                    : null,
             color: Colors.white,
           ),
         );
@@ -406,16 +402,16 @@ class _ControlButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       icon:
-      isLoading
-          ? SizedBox(
-        width: 24,
-        height: 24,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          valueColor: AlwaysStoppedAnimation<Color>(color),
-        ),
-      )
-          : Icon(icon, size: size),
+          isLoading
+              ? SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(color),
+                ),
+              )
+              : Icon(icon, size: size),
       color: color,
       onPressed: onPressed,
     );

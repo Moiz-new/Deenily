@@ -66,6 +66,7 @@ class SearchresultModel {
       createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
     );
   }
+
 }
 
 class Artist {

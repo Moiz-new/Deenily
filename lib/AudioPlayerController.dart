@@ -92,8 +92,8 @@ class AudioPlayerController {
     });
 
     _shuffleSub = playerService.audioPlayer.shuffleModeEnabledStream.listen((
-      enabled,
-    ) {
+        enabled,
+        ) {
       if (_isDisposed) return;
       _isShuffle = enabled;
       onStateChanged();
@@ -155,7 +155,7 @@ class AudioPlayerController {
 
     adProvider.incrementSkipCount();
 
-    debugPrint('⏭️ Manual skip detected! Count: ${adProvider.skipCount}/3');
+    debugPrint('⏭ Manual skip detected! Count: ${adProvider.skipCount}/3');
 
     if (adProvider.skipCount >= 3) {
       debugPrint('🎬 Triggering ad after 3 skips');
@@ -165,11 +165,64 @@ class AudioPlayerController {
     }
   }
 
+  int _previousCount = 0;
+  int get previousCount => _previousCount;
+
+
+
+
+
+  Future<void> handlePreviousClick() async {
+    if (_isProcessingAd || _isDisposed) return;
+
+    final songs = playerService.getSongs;
+    if (songs.isEmpty) return;
+
+    final adProvider = context.read<AdProvider>();
+    final appState = context.read<AuthStateProvider>();
+
+    // Mark as manual previous
+    _wasManualSkip = true;
+    _songCompletionHandled = true; // Prevent double counting
+
+    adProvider.incrementPreviousCount();
+    debugPrint('⏮ Manual previous detected! Count: ${adProvider.previousCount}/5');
+
+    if (adProvider.previousCount >= 5) {
+      debugPrint('🎬 Triggering ad after 5 previous clicks');
+      _processAdFlowAsync(adProvider, appState, isFromCompletion: false);
+      adProvider.resetPreviousCount(); // Reset after showing ad
+      return;
+    }
+
+    try {
+      final audioPlayer = playerService.audioPlayer;
+
+      if (audioPlayer.hasPrevious) {
+        await audioPlayer.seekToPrevious().timeout(
+          const Duration(seconds: 3),
+          onTimeout: () {
+            debugPrint('Previous song timeout');
+          },
+        );
+        await audioPlayer.play();
+      } else {
+        await audioPlayer.seek(Duration.zero);
+        await audioPlayer.play();
+      }
+    } catch (e) {
+      debugPrint('Error in handlePreviousClick: $e');
+    }
+  }
+
+
+
+
   void _processAdFlowAsync(
-    AdProvider adProvider,
-    AuthStateProvider appState, {
-    required bool isFromCompletion,
-  }) {
+      AdProvider adProvider,
+      AuthStateProvider appState, {
+        required bool isFromCompletion,
+      }) {
     if (_isDisposed) return;
     _isProcessingAd = true;
     onStateChanged();
@@ -210,9 +263,9 @@ class AudioPlayerController {
   }
 
   Future<void> _showAdPlayerAsync(
-    AdProvider adProvider,
-    bool isFromCompletion,
-  ) async {
+      AdProvider adProvider,
+      bool isFromCompletion,
+      ) async {
     if (_isDisposed || !context.mounted) return;
 
     try {

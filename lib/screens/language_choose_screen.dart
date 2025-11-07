@@ -32,10 +32,7 @@ class _LanguageChooseScreenState extends State<LanguageChooseScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  AppColor.backgound_u,
-                  AppColor.backgound_l,
-                ],
+                colors: [AppColor.backgound_u, AppColor.backgound_l],
               ),
             ),
           ),
@@ -48,10 +45,7 @@ class _LanguageChooseScreenState extends State<LanguageChooseScreen> {
               children: [
                 const Text(
                   'Choose Language',
-                  style: TextStyle(
-                    fontSize: 25,
-                    color: Colors.white,
-                  ),
+                  style: TextStyle(fontSize: 25, color: Colors.white),
                 ),
                 const Spacer(),
                 SvgPicture.asset(
@@ -113,5 +107,4 @@ class _LanguageChooseScreenState extends State<LanguageChooseScreen> {
       ),
     );
   }
-
 }

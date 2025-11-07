@@ -17,6 +17,8 @@ class AllSongsScreen extends StatefulWidget {
 }
 
 class _AllSongsScreenState extends State<AllSongsScreen> {
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -26,6 +28,21 @@ class _AllSongsScreenState extends State<AllSongsScreen> {
         provider.fetchAllSongs();
       }
     });
+
+    _scrollController.addListener(() {
+      final provider = Provider.of<SongsStateProvider>(context, listen: false);
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200 &&
+          !provider.isFetchingMore) {
+        provider.fetchAllSongs(loadMore: true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -37,7 +54,6 @@ class _AllSongsScreenState extends State<AllSongsScreen> {
           icon: const Icon(Icons.arrow_back_ios, size: 16, color: Colors.white),
         ),
         centerTitle: true,
-        elevation: 0,
         backgroundColor: AppColor.backgound_u,
         title: Text(
           AppLocalizations.of(context)!.allsongs,
@@ -53,92 +69,86 @@ class _AllSongsScreenState extends State<AllSongsScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppColor.backgound_u,
-              AppColor.backgound_l,
-            ],
+            colors: [AppColor.backgound_u, AppColor.backgound_l],
           ),
         ),
-        child: Column(
-          children: [
-            Expanded(
-              child: Builder(
-                builder: (context) {
-                  // Listen to songs provider for loading and data
-                  final songsProvider = Provider.of<SongsStateProvider>(context);
+        child: Consumer<SongsStateProvider>(
+          builder: (context, songsProvider, _) {
+            if (songsProvider.allSongsLoading && songsProvider.allSongs.isEmpty) {
+              return const Center(child: ColorChangingLoader());
+            }
 
-                  // DON'T listen to player provider (listen: false)
-                  // We'll use it only for actions
+            final allSongs = songsProvider.allSongs;
+
+            if (allSongs.isEmpty) {
+              return const Center(
+                child: Text('No songs found.', style: TextStyle(color: Colors.white)),
+              );
+            }
+
+            return RefreshIndicator(
+              color: Colors.white,
+              backgroundColor: AppColor.backgound_u,
+              onRefresh: () async {
+                await songsProvider.fetchAllSongs(loadMore: false);
+              },
+              child: ListView.builder(
+                controller: _scrollController,
+                itemCount: allSongs.length + 1, // +1 for loader
+                itemBuilder: (context, index) {
+                  if (index == allSongs.length) {
+                    // show loader at bottom
+                    return songsProvider.isFetchingMore
+                        ? const Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: Center(child: ColorChangingLoader()),
+                    )
+                        : const SizedBox.shrink();
+                  }
+
+                  final song = allSongs[index];
                   final playerProvider = Provider.of<PlayerStateProvider>(
                     context,
                     listen: false,
                   );
 
-                  if (songsProvider.allSongsLoading) {
-                    return const Center(child: ColorChangingLoader());
-                  }
-
-                  final allSongs = songsProvider.allSongs;
-
-                  if (allSongs.isEmpty) {
-                    return const Center(
-                      child: Text(
-                        'No songs found.',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    );
-                  }
-
-                  return ListView.builder(
-                    itemCount: allSongs.length,
-                    itemBuilder: (context, index) {
-                      final song = allSongs[index];
-
-                      // Use Selector for individual items to check playing state
-                      return Selector<PlayerStateProvider, bool>(
-                        selector: (_, provider) =>
-                        provider.currentPlayingIndex == index &&
-                            provider.currentSource == PlaylistSource.allSongs,
-                        builder: (context, isPlaying, _) {
-                          return ListTile(
-                            leading: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                song.coverImage,
-                                width: 50,
-                                height: 50,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                const Icon(Icons.music_note, color: Colors.white),
-                              ),
-                            ),
-                            title: Text(
-                              song.title,
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                            subtitle: Text(
-                              song.artists,
-                              style: const TextStyle(color: Colors.grey),
-                            ),
-                            trailing: isPlaying
-                                ? const Icon(Icons.play_arrow, color: Colors.green)
-                                : null,
-                            onTap: () async {
-                              await playerProvider.setAllSongsPlaylist(
-                                songsProvider.allSongs,
-                                startIndex: index,
-                              );
-                              await playerProvider.playSong(index);
-                            },
+                  return Selector<PlayerStateProvider, bool>(
+                    selector: (_, provider) =>
+                    provider.currentPlayingIndex == index &&
+                        provider.currentSource == PlaylistSource.allSongs,
+                    builder: (context, isPlaying, _) {
+                      return ListTile(
+                        leading: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.network(
+                            song.coverImage,
+                            width: 50,
+                            height: 50,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.music_note, color: Colors.white),
+                          ),
+                        ),
+                        title: Text(song.title, style: const TextStyle(color: Colors.white)),
+                        subtitle: Text(song.artists,
+                            style: const TextStyle(color: Colors.grey)),
+                        trailing: isPlaying
+                            ? const Icon(Icons.play_arrow, color: Colors.green)
+                            : null,
+                        onTap: () async {
+                          await playerProvider.setAllSongsPlaylist(
+                            songsProvider.allSongs,
+                            startIndex: index,
                           );
+                          await playerProvider.playSong(index);
                         },
                       );
                     },
                   );
                 },
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
       bottomNavigationBar: const MiniPlayer(),

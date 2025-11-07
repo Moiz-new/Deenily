@@ -4,12 +4,51 @@ import 'package:deenily/screens/mini_player.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../Core/Constant/app_color.dart';
-import '../../provider/app_state_provider.daet.dart';
 import '../../provider/trandingsongs_provider.dart';
-import '../../screens/audioplayer_screen.dart';
 
-class TopSongsScreen extends StatelessWidget {
+class TopSongsScreen extends StatefulWidget {
   const TopSongsScreen({super.key});
+
+  @override
+  State<TopSongsScreen> createState() => _TopSongsScreenState();
+}
+
+class _TopSongsScreenState extends State<TopSongsScreen> {
+  final ScrollController _scrollController = ScrollController();
+  int _itemsPerPage = 10;
+  int _currentMax = 10;
+  bool _isLoadingMore = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // listen for scroll to load more
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200 &&
+          !_isLoadingMore) {
+        _loadMore();
+      }
+    });
+  }
+
+  void _loadMore() {
+    final provider = context.read<TrendingProvider>();
+    final totalSongs = provider.trendingData?.songs?.length ?? 0;
+
+    if (_currentMax < totalSongs) {
+      setState(() {
+        _isLoadingMore = true;
+      });
+
+      Future.delayed(const Duration(milliseconds: 500), () {
+        setState(() {
+          _currentMax = (_currentMax + _itemsPerPage).clamp(0, totalSongs);
+          _isLoadingMore = false;
+        });
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,23 +62,22 @@ class TopSongsScreen extends StatelessWidget {
           ),
           title: Text(
             AppLocalizations.of(context)!.trendingsongs,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           ),
           centerTitle: true,
           backgroundColor: AppColor.backgound_u,
           elevation: 0,
         ),
         body: Container(
-          height: double.infinity,
-          width: double.infinity,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                AppColor.backgound_u,
-                AppColor.backgound_l,
-              ],
+              colors: [AppColor.backgound_u, AppColor.backgound_l],
             ),
           ),
           child: Consumer<TrendingProvider>(
@@ -55,22 +93,34 @@ class TopSongsScreen extends StatelessWidget {
               }
 
               final songs = provider.trendingData?.songs ?? [];
-
               if (songs.isEmpty) {
                 return const Center(
-                  child: Text('No trending songs found', style: TextStyle(color: Colors.white)),
+                  child: Text('No trending songs found',
+                      style: TextStyle(color: Colors.white)),
                 );
               }
 
-              // Show all songs on this screen
-              final displaySongs = songs;
+              final displaySongs = songs.take(_currentMax).toList();
 
               return ListView.builder(
+                controller: _scrollController,
                 padding: const EdgeInsets.all(15),
-                itemCount: displaySongs.length,
+                itemCount: displaySongs.length + 1,
                 itemBuilder: (context, index) {
+                  if (index == displaySongs.length) {
+                    return _isLoadingMore
+                        ? const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20),
+                      child: Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      ),
+                    )
+                        : const SizedBox.shrink();
+                  }
+
                   final song = displaySongs[index];
-                  final artistNames  = song.artists.map((a) => a.artistName).join(', ');
+                  final artistNames =
+                  song.artists.map((a) => a.artistName).join(', ');
 
                   return ListTile(
                     leading: ClipRRect(
@@ -80,26 +130,28 @@ class TopSongsScreen extends StatelessWidget {
                         width: 50,
                         height: 50,
                         fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                            Container(width: 50, height: 50, color: Colors.grey),
                       ),
                     ),
                     title: Text(
                       song.title,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                    subtitle: Text(artistNames, style: const TextStyle(color: Colors.white70)),
-                   // trailing: const Icon(Icons.play_arrow, color: Colors.white),
+                    subtitle: Text(
+                      artistNames,
+                      style: const TextStyle(color: Colors.white70),
+                    ),
                     onTap: () {
-                      final appState = Provider.of<PlayerStateProvider>(context, listen: false);
-                      final trendingSongs = provider.trendingData?.songs ?? []; // use provider here
+                      final appState =
+                      Provider.of<PlayerStateProvider>(context, listen: false);
+                      final trendingSongs =
+                          provider.trendingData?.songs ?? [];
                       appState.setTrendingPlaylist(trendingSongs, startIndex: index);
                       appState.playSong(index);
-
-                      // Navigator.push(
-                      //   context,
-                      //   MaterialPageRoute(
-                      //     builder: (_) => AudioPlayerScreen(),
-                      //   ),
-                      // );
                     },
                   );
                 },
@@ -110,5 +162,11 @@ class TopSongsScreen extends StatelessWidget {
         bottomNavigationBar: const MiniPlayer(),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 }

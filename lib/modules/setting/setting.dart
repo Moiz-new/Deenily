@@ -5,13 +5,18 @@ import 'package:deenily/modules/setting/select_language.dart';
 import 'package:deenily/modules/setting/terms_condtion_screen.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
 import 'package:deenily/provider/PlayerStateProvider.dart';
+import 'package:deenily/provider/delete_provider.dart';
 import 'package:deenily/screens/ads_screen.dart';
 import 'package:deenily/screens/language_choose_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart' show SharedPreferences;
 import '../../Core/Constant/app_color.dart';
+import '../../Core/services/player_servicee.dart';
+import '../../main.dart';
 import '../../provider/app_state_provider.daet.dart';
 import '../auth/ui/login_screen.dart';
 import 'helpcenter_screen.dart';
@@ -181,16 +186,44 @@ class _SettingState extends State<Setting> {
     );
   }
 
+
+
+
   Future<void> _signOut(BuildContext context) async {
     try {
+      print("🔹 Starting logout...");
+
+      // ✅ Stop the *same global playerService* used in main.dart
+      print("🔹 Stopping global audio player...");
+      await playerService.stopAndDisposeCompletely();
+      print("✅ Audio fully stopped & disposed");
+
+      // ✅ Clear SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('jwtToken');
+      await prefs.remove('isLoggedIn');
+      print("✅ SharedPreferences cleared");
+
+      // ✅ Sign out from Google & Firebase
       await _googleSignIn.signOut();
       await _auth.signOut();
-      context.read<AuthStateProvider>().logout(context);
-      Navigator.push(context, MaterialPageRoute(builder: (context) => LanguageChooseScreen()));
+      print("✅ Firebase + Google signed out");
+
+      // ✅ Update Auth Provider
+       context.read<AuthStateProvider>().logout(context);
+      print("✅ Auth provider updated");
+
+      // Small delay for cleanup
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      // ✅ Close the app (also removes from recents)
+      print("🔹 Closing app...");
+
     } catch (e) {
-      print("Logout error: $e");
+      print("❌ Logout error: $e");
     }
   }
+
 
   void _showLogoutConfirmationDialog(BuildContext context) {
     bool isChecked = false;
@@ -267,12 +300,12 @@ class _SettingState extends State<Setting> {
     );
   }
 
-  void _showDeleteAccountDialog(BuildContext context) {
+  void _showDeleteAccountDialog(BuildContext outerContext) {
     bool isChecked = false;
 
     showDialog(
-      context: context,
-      builder: (BuildContext context) {
+      context: outerContext,
+      builder: (BuildContext dialogContext) {
         return StatefulBuilder(builder: (context, setStateDialog) {
           return AlertDialog(
             backgroundColor: AppColor.button_color,
@@ -282,14 +315,14 @@ class _SettingState extends State<Setting> {
             ),
             title: Center(
               child: Text(
-                AppLocalizations.of(context)!.deletac,
+                AppLocalizations.of(dialogContext)!.deletac,
                 style: const TextStyle(color: Colors.white, fontSize: 18),
               ),
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(AppLocalizations.of(context)!.deletesure,
+                Text(AppLocalizations.of(dialogContext)!.deletesure,
                     style: const TextStyle(color: Colors.white70)),
                 const SizedBox(height: 10),
                 CheckboxListTile(
@@ -300,7 +333,7 @@ class _SettingState extends State<Setting> {
                     });
                   },
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(AppLocalizations.of(context)!.yesi,
+                  title: Text(AppLocalizations.of(dialogContext)!.yesi,
                       style: const TextStyle(color: Colors.white)),
                   activeColor: Colors.red,
                   checkColor: Colors.white,
@@ -310,37 +343,30 @@ class _SettingState extends State<Setting> {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => Navigator.pop(dialogContext),
                 child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
               ),
               TextButton(
                 onPressed: isChecked
                     ? () async {
-                  Navigator.pop(context);
-                  final provider = context.read<AuthStateProvider>();
-                  final success = await provider.deleteAccount(context);
-                  _showAnimatedSnackBar(context,
-                      success: success,
-                      message: success
-                          ? "Account deleted successfully"
-                          : "Failed to delete account");
+                  final provider = Provider.of<DeleteAccountProvider>(
+                    outerContext, // ✅ use outer context (not dialog context)
+                    listen: false,
+                  );
 
-                  if (success) {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (_) => LanguageChooseScreen()),
-                          (route) => false,
-                    );
-                  }
+                  // Call delete and navigate automatically
+                  await provider.deleteAccount(outerContext);
                 }
-                    : null,
+                    : null, // disable if not checked
                 child: Text(
-                  AppLocalizations.of(context)!.del,
+                  AppLocalizations.of(dialogContext)!.del,
                   style: TextStyle(
-                      color: isChecked ? Colors.red : Colors.grey,
-                      fontWeight: FontWeight.bold),
+                    color: isChecked ? Colors.red : Colors.grey,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
+
             ],
           );
         });
@@ -348,43 +374,4 @@ class _SettingState extends State<Setting> {
     );
   }
 
-  void _showAnimatedSnackBar(BuildContext context,
-      {required bool success, required String message}) {
-    final snackBar = SnackBar(
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      duration: const Duration(seconds: 3),
-      content: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: success ? Colors.green.shade600 : Colors.red.shade600,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.7),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Icon(success ? Icons.check_circle : Icons.error, color: Colors.white),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-  }
 }

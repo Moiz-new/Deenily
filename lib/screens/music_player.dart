@@ -115,11 +115,14 @@ class _MusicPlayerState extends State<MusicPlayer> {
                 Row(
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.arrow_back_ios,
-                          color: Colors.white, size: 18),
+                      icon: const Icon(
+                        Icons.arrow_back_ios,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                       onPressed: () {},
                     ),
-                   const Spacer(),
+                    const Spacer(),
                     const Text(
                       "Now playing",
                       style: TextStyle(
@@ -148,7 +151,7 @@ class _MusicPlayerState extends State<MusicPlayer> {
 
                 /// Song Info
                 Padding(
-                  padding: const EdgeInsets.only(right: 15,left: 15),
+                  padding: const EdgeInsets.only(right: 15, left: 15),
                   child: Row(
                     children: [
                       Column(
@@ -173,12 +176,16 @@ class _MusicPlayerState extends State<MusicPlayer> {
                         ],
                       ),
                       const Spacer(),
-                      const Icon(Icons.playlist_add, color: Colors.white, size: 28),
+                      const Icon(
+                        Icons.playlist_add,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 20),
-              //  const Spacer(),
+                //  const Spacer(),
 
                 /// Progress Bar
                 Column(
@@ -198,27 +205,31 @@ class _MusicPlayerState extends State<MusicPlayer> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(right: 15,left: 15),
+                      padding: const EdgeInsets.only(right: 15, left: 15),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             _formatDuration(_position),
-                            style:
-                            const TextStyle(color: Colors.white70, fontSize: 12),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
                           ),
                           Text(
                             _formatDuration(_duration),
-                            style:
-                            const TextStyle(color: Colors.white70, fontSize: 12),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
-              //  const Spacer(),
-                const SizedBox(height: 15,),
+                //  const Spacer(),
+                const SizedBox(height: 15),
 
                 /// Bottom Controls
                 Row(
@@ -226,8 +237,11 @@ class _MusicPlayerState extends State<MusicPlayer> {
                   children: [
                     const Icon(Icons.shuffle, color: Colors.white, size: 28),
                     IconButton(
-                      icon: const Icon(Icons.skip_previous,
-                          color: Colors.white, size: 40),
+                      icon: const Icon(
+                        Icons.skip_previous,
+                        color: Colors.white,
+                        size: 40,
+                      ),
                       onPressed: _playPrevious,
                     ),
                     GestureDetector(
@@ -248,8 +262,11 @@ class _MusicPlayerState extends State<MusicPlayer> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.skip_next,
-                          color: Colors.white, size: 40),
+                      icon: const Icon(
+                        Icons.skip_next,
+                        color: Colors.white,
+                        size: 40,
+                      ),
                       onPressed: _playNext,
                     ),
                     const Icon(Icons.repeat, color: Colors.white, size: 28),

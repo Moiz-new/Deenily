@@ -354,8 +354,8 @@ class _HomeContentState extends State<HomeContent>
                               }
                             },
                             child: _buildCategoryContainer(
-                              tag.tag ?? 'Unknown',
-                              songCount,
+                              tag.tag ?? 'Unknown'
+                              // songCount,
                             ),
                           );
                         },
@@ -708,7 +708,7 @@ class _HomeContentState extends State<HomeContent>
 
   // ------------------ Helper Widgets ------------------
 
-  Widget _buildCategoryContainer(String label, int songCount) => Container(
+  Widget _buildCategoryContainer(String label, ) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     margin: const EdgeInsets.only(right: 8),
     decoration: BoxDecoration(
@@ -727,24 +727,24 @@ class _HomeContentState extends State<HomeContent>
             fontWeight: FontWeight.w500,
           ),
         ),
-        if (songCount > 0) ...[
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              '$songCount',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
+        // if (songCount > 0) ...[
+        //   const SizedBox(width: 6),
+          // Container(
+          //   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          //   decoration: BoxDecoration(
+          //     color: Colors.white.withOpacity(0.2),
+          //     borderRadius: BorderRadius.circular(10),
+          //   ),
+          //   child: Text(
+          //     '$songCount',
+          //     style: const TextStyle(
+          //       color: Colors.white,
+          //       fontSize: 11,
+          //       fontWeight: FontWeight.bold,
+          //     ),
+          //   ),
+          // ),
+        // ],
       ],
     ),
   );

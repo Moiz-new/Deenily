@@ -9,8 +9,15 @@ class SettingApiService {
   static Future<bool> deleteAccount(String token) async {
     final url = Uri.parse(ApiConstant.baseUrl + ApiConstant.deleteAccount);
     LoggerUtil.info('DELETE $url', tag: 'Delete Account');
+    print('🟡 [DeleteAccount] API URL: $url');
 
     try {
+      print('🟡 [DeleteAccount] Sending DELETE request...');
+      print('🟡 [DeleteAccount] Headers: ${{
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      }}');
+
       final response = await http.delete(
         url,
         headers: {
@@ -19,33 +26,50 @@ class SettingApiService {
         },
       );
 
+      print('🟢 [DeleteAccount] Response received');
+      print('🟢 [DeleteAccount] Status Code: ${response.statusCode}');
+      print('🟢 [DeleteAccount] Response Body: ${response.body}');
+
       LoggerUtil.info(
         'Response: ${response.statusCode} ${response.body}',
         tag: 'Delete Account',
       );
 
       if (response.statusCode == 200) {
+        print('🟢 [DeleteAccount] 200 OK — parsing JSON');
         final data = jsonDecode(response.body);
-        if (data['success'] == true) {
-          LoggerUtil.info('Account deleted successfully', tag: 'Delete Account');
+        print('🟢 [DeleteAccount] Parsed data: $data');
+
+        final isSuccess = data['success'] == true ||
+            (data['message']?.toString().toLowerCase().contains('account deleted') ?? false);
+
+        print('🟢 [DeleteAccount] Success flag: $isSuccess');
+
+        if (isSuccess) {
+          print('✅ [DeleteAccount] Account deleted successfully');
+          LoggerUtil.info('✅ Account deleted successfully', tag: 'Delete Account');
           return true;
         } else {
+          print('❌ [DeleteAccount] Deletion failed: ${data['message'] ?? response.body}');
           LoggerUtil.error(
-            'Failed to delete account: ${data['message'] ?? response.body}',
+            '❌ Failed to delete account: ${data['message'] ?? response.body}',
             tag: 'Delete Account',
           );
           return false;
         }
       } else {
+        print('❌ [DeleteAccount] Non-200 status: ${response.statusCode}');
         LoggerUtil.error(
-          'Delete account failed with status code: ${response.statusCode}',
+          '❌ Delete account failed with status code: ${response.statusCode}',
           tag: 'Delete Account',
         );
         return false;
       }
     } catch (e, stackTrace) {
+      print('🚨 [DeleteAccount] Exception: $e');
+      print('🚨 [DeleteAccount] Stack trace: $stackTrace');
       LoggerUtil.error(
-        'Exception while deleting account: $e\n$stackTrace',
+        '🚨 Exception while deleting account: $e\n$stackTrace',
         tag: 'Delete Account',
       );
       return false;

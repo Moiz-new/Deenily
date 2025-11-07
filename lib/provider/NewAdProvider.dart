@@ -76,4 +76,20 @@ class AdProvider extends ChangeNotifier {
     _currentAd = null;
     notifyListeners();
   }
+
+
+  // Track previous clicks
+  int _previousCount = 0;
+  int get previousCount => _previousCount;
+
+  void incrementPreviousCount() {
+    _previousCount++;
+    notifyListeners();
+  }
+
+  void resetPreviousCount() {
+    _previousCount = 0;
+    notifyListeners();
+  }
+
 }

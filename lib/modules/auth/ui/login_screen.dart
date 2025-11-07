@@ -19,9 +19,7 @@ class LoginScreen extends StatelessWidget {
   final LanguageService _languageService = LanguageService();
   final String language;
 
-  final TextEditingController countryCodeController = TextEditingController(
-
-  );
+  final TextEditingController countryCodeController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
 
   LoginScreen({super.key, required this.language});
@@ -52,7 +50,7 @@ class LoginScreen extends StatelessWidget {
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
                             minHeight:
-                            MediaQuery.of(context).size.height -
+                                MediaQuery.of(context).size.height -
                                 MediaQuery.of(context).padding.top -
                                 MediaQuery.of(context).padding.bottom,
                           ),
@@ -105,10 +103,10 @@ class LoginScreen extends StatelessWidget {
                                             0.1,
                                           ),
                                           contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 16,
-                                          ),
+                                              const EdgeInsets.symmetric(
+                                                horizontal: 12,
+                                                vertical: 16,
+                                              ),
                                           border: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(
                                               12,
@@ -154,9 +152,9 @@ class LoginScreen extends StatelessWidget {
                                         decoration: InputDecoration(
                                           counterText: '',
                                           hintText:
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.number,
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.number,
                                           hintStyle: const TextStyle(
                                             color: Colors.white54,
                                           ),
@@ -165,10 +163,10 @@ class LoginScreen extends StatelessWidget {
                                             0.1,
                                           ),
                                           contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 16,
-                                          ),
+                                              const EdgeInsets.symmetric(
+                                                horizontal: 12,
+                                                vertical: 16,
+                                              ),
                                           border: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(
                                               12,
@@ -204,9 +202,9 @@ class LoginScreen extends StatelessWidget {
                                 // Continue Button
                                 MainButton(
                                   text:
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.continueText,
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.continueText,
                                   onPressed: () => _sendOtp(context),
                                 ),
                                 const SizedBox(height: 15),
@@ -230,7 +228,7 @@ class LoginScreen extends StatelessWidget {
                                         () => _handleGoogleSignIn(context),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor:
-                                      AppColor.button_background_color,
+                                          AppColor.button_background_color,
                                       foregroundColor: Colors.white,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(35),
@@ -240,7 +238,7 @@ class LoginScreen extends StatelessWidget {
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
-                                      MainAxisAlignment.center,
+                                          MainAxisAlignment.center,
                                       children: [
                                         Image.asset(
                                           'assets/images/google_logo.png',
@@ -285,7 +283,7 @@ class LoginScreen extends StatelessWidget {
                                         ),
                                         minimumSize: Size.zero,
                                         tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
+                                            MaterialTapTargetSize.shrinkWrap,
                                       ),
                                       child: Text(
                                         AppLocalizations.of(
@@ -384,7 +382,8 @@ class LoginScreen extends StatelessWidget {
         _showAnimatedSnackBar(
           context,
           success: true,
-          message: languageResponse['message'] ?? 'Language updated successfully',
+          message:
+              languageResponse['message'] ?? 'Language updated successfully',
         );
 
         // Update app state with Google login
@@ -397,7 +396,7 @@ class LoginScreen extends StatelessWidget {
           Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(builder: (_) => const Onboarding()),
-                (Route<dynamic> route) => false,
+            (Route<dynamic> route) => false,
           );
         }
       } else {
@@ -417,7 +416,7 @@ class LoginScreen extends StatelessWidget {
           Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(builder: (_) => const Onboarding()),
-                (Route<dynamic> route) => false,
+            (Route<dynamic> route) => false,
           );
         }
       }
@@ -436,8 +435,6 @@ class LoginScreen extends StatelessWidget {
   Future<void> _sendOtp(BuildContext context) async {
     final appState = context.read<AuthStateProvider>();
     final phone = phoneController.text.trim();
-
-
 
     if (phone.isEmpty) {
       _showAnimatedSnackBar(
@@ -483,7 +480,7 @@ class LoginScreen extends StatelessWidget {
           context,
           success: false,
           message:
-          "Error: ${response['error'] ?? AppLocalizations.of(context)!.somethingWentWrong}",
+              "Error: ${response['error'] ?? AppLocalizations.of(context)!.somethingWentWrong}",
         );
       }
     } catch (e) {
@@ -499,10 +496,10 @@ class LoginScreen extends StatelessWidget {
 
   /// Shows an animated snackbar with success or error message
   void _showAnimatedSnackBar(
-      BuildContext context, {
-        required bool success,
-        required String message,
-      }) {
+    BuildContext context, {
+    required bool success,
+    required String message,
+  }) {
     final snackBar = SnackBar(
       behavior: SnackBarBehavior.floating,
       backgroundColor: Colors.transparent,

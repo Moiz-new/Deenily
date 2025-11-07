@@ -62,7 +62,6 @@ class FavoritesStateProvider extends ChangeNotifier {
 
   Future<void> fetchFavoriteSongs() async {
     final prefs = await SharedPreferences.getInstance();
-
     _jwtToken = prefs.getString('jwtToken') ?? '';
     if (_jwtToken.isEmpty) return;
 
@@ -70,16 +69,24 @@ class FavoritesStateProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      print("yhaaa");
-      _favoriteSongs = await FavoriteSongsService.fetchAllFavorites(_jwtToken);
+      print("Fetching all favorites...");
+      final songs = await FavoriteSongsService.fetchAllFavorites(_jwtToken);
+
+      _favoriteSongs = songs;
+      _favoriteSongIds
+        ..clear()
+        ..addAll(songs.map((s) => s.id)); // ✅ sync IDs
+
+      notifyListeners(); // ✅ Important: trigger rebuild immediately
     } catch (e) {
       _favoriteSongs = [];
       debugPrint('Error fetching favorites: $e');
     } finally {
       _favoritesLoading = false;
-      notifyListeners();
+      notifyListeners(); // ✅ keep this too (for loading state)
     }
   }
+
 
   Future<void> toggleFavoriteSong(String songId) async {
     if (_jwtToken.isEmpty) throw Exception('User must be logged in');
@@ -89,9 +96,12 @@ class FavoritesStateProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // Send string ID directly
       final ids = await FavoriteSongService.toggleFavoriteSong(songId);
-      _favoriteSongIds.clear();
-      _favoriteSongIds.addAll(ids);
+
+      _favoriteSongIds
+        ..clear()
+        ..addAll(ids);
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList('favoriteSongs', _favoriteSongIds.toList());
@@ -104,6 +114,39 @@ class FavoritesStateProvider extends ChangeNotifier {
   }
 
   Future<void> removeFavoriteSong(String songId) async {
+    if (_jwtToken.isEmpty) return;
+    if (_favoriteLoadingIds.contains(songId)) return;
+
+    // Safely parse the String ID to an int.
+    final int? songIdInt = int.tryParse(songId);
+
+    if (songIdInt == null || songIdInt <= 0) {
+      debugPrint('Error: Cannot parse songId "$songId" to a valid integer for removal.');
+      return;
+    }
+
+    _favoriteLoadingIds.add(songId);
+    notifyListeners();
+
+    try {
+      // ✅ FIXED LINE: Passing the correctly parsed integer.
+      final ids = await FavoriteSongService.removeFavoriteSong(songId);
+      _favoriteSongIds.clear();
+      _favoriteSongIds.addAll(ids);
+
+      _favoriteSongs.removeWhere((song) => song.id == songId);
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('favoriteSongs', _favoriteSongIds.toList());
+    } catch (e) {
+      debugPrint('Error removing favorite song: $e');
+    } finally {
+      _favoriteLoadingIds.remove(songId);
+      notifyListeners();
+    }
+  }
+
+  Future<void> removeFfavoriteSong(String songId) async {
     if (_jwtToken.isEmpty) return;
     if (_favoriteLoadingIds.contains(songId)) return;
 

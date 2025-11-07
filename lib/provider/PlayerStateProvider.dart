@@ -342,4 +342,22 @@ class PlayerStateProvider extends ChangeNotifier {
     _showMiniPlayer = prefs.getBool('showMiniPlayer') ?? true;
     notifyListeners();
   }
+
+
+  Future<void> setUserPlaylist(
+      List<Song> songs, { // Assuming UserSong.toSong() returns a Song model
+        int startIndex = 0,
+      }) async {
+    if (songs.isEmpty) return;
+
+    _userPlaylistSongs =
+        songs.map((s) => NowPlayingSong.fromAny(s)).toList(); // Using a versatile constructor
+    _currentSource = PlaylistSource.userPlaylist;
+    await _playerServicee.setPlaylist(
+      _userPlaylistSongs,
+      startIndex: startIndex,
+    );
+    await _playerServicee.resume(); // Auto-play
+    notifyListeners();
+  }
 }

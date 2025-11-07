@@ -45,9 +45,7 @@ class MiniPlayer extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const AudioPlayerScreen(),
-              ),
+              MaterialPageRoute(builder: (_) => const AudioPlayerScreen()),
             );
           },
           child: Container(
@@ -68,12 +66,16 @@ class MiniPlayer extends StatelessWidget {
                     height: 60,
                     width: 60,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      height: 60,
-                      width: 60,
-                      color: Colors.grey,
-                      child: const Icon(Icons.music_note, color: Colors.white),
-                    ),
+                    errorBuilder:
+                        (_, __, ___) => Container(
+                          height: 60,
+                          width: 60,
+                          color: Colors.grey,
+                          child: const Icon(
+                            Icons.music_note,
+                            color: Colors.white,
+                          ),
+                        ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -112,7 +114,11 @@ class MiniPlayer extends StatelessWidget {
                   onPressed: () => playerService.togglePlayPause(),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.skip_next, color: Colors.white, size: 28),
+                  icon: const Icon(
+                    Icons.skip_next,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                   onPressed: () => playerService.next(),
                 ),
                 const SizedBox(width: 5),
