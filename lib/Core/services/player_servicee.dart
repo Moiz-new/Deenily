@@ -17,7 +17,6 @@ class PlayerServicee {
 
   int _songsPlayedCount = 0;
   Future<void> Function()? onAdTrigger;
-  bool _isInitialized = false;
   bool _isDisposed = false;
   StreamSubscription? _playbackSubscription;
 
@@ -64,7 +63,6 @@ class PlayerServicee {
         },
       );
 
-      _isInitialized = true;
       debugPrint('🎧 PlayerServicee initialized');
     } catch (e) {
       debugPrint('❌ Error initializing PlayerServicee: $e');

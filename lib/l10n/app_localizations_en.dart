@@ -75,7 +75,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendingsongs => 'Trending Songs';
 
   @override
-  String get mixedforyou => 'Mixed for you';
+  String get mixedforyou => 'Newly Added';
 
   @override
   String get allsongs => 'All Songs';

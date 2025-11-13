@@ -6,8 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../Core/Constant/app_color.dart';
-import '../../../Core/utils/pretty_log.dart';
-import '../../../provider/app_state_provider.daet.dart';
 import '../../../services/api_services/LanguageService.dart';
 import '../auth_service/goggle_signin_service.dart';
 import '../auth_service/number_signin_service.dart';
@@ -352,10 +350,7 @@ class LoginScreen extends StatelessWidget {
         );
         return;
       }
-
-      // Step 2: Extract token and user data
       final backendToken = result['token'] as String?;
-      final userData = result['userData'] as Map<String, dynamic>?;
 
       if (backendToken == null || backendToken.isEmpty) {
         appState.setLoading(false);
@@ -366,14 +361,7 @@ class LoginScreen extends StatelessWidget {
         );
         return;
       }
-      prettyLog(
-        title: 'Google Sign-In Success ✅',
-        emoji: '🟢',
-        messages: [
-          'Token: $backendToken',
-          'User: ${userData?['email'] ?? 'Unknown'}',
-        ],
-      );
+
       // Step 3: Save token to app state
       appState.setJwtToken(backendToken);
 

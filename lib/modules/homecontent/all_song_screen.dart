@@ -3,10 +3,8 @@ import 'package:deenily/screens/mini_player.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../Core/Constant/app_color.dart';
-import '../../models/now_playing_model.dart';
 import '../../provider/PlayerStateProvider.dart';
 import '../../provider/SongsStateProvider.dart';
-import '../../provider/app_state_provider.daet.dart';
 import 'package:deenily/l10n/app_localizations.dart';
 
 class AllSongsScreen extends StatefulWidget {

@@ -5,21 +5,9 @@ import 'dart:async';
 
 // Services & models
 import '../Core/services/player_servicee.dart';
-import '../main.dart';
-import '../models/albums_model.dart' as albumModel;
 import '../models/now_playing_model.dart';
 import '../models/songs_model.dart';
-import '../modules/search/apiservices/artist_apiservice.dart';
-import '../modules/setting/service/setting_api_service.dart';
-import '../screens/ads_screen.dart';
 import '../services/api_services/all_songs_apiservice.dart';
-import '../services/api_services/allfav_songs_apiservices.dart';
-import '../services/api_services/favorite_api_service.dart';
-import '../models/artist_model.dart' as artistModel;
-import '../models/dashboard_tagmodel.dart' as tagModel;
-import '../models/tranding_songs_model.dart' as trandingModel;
-import 'package:deenily/models/mixedsong_model.dart' as mixedModel;
-import 'package:deenily/models/now_playing_model.dart' as userplaylistModel;
 
 class SongsStateProvider extends ChangeNotifier {
   List<NowPlayingSong> _allSongsPlaylist = [];

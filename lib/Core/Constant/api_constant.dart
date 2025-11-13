@@ -12,6 +12,7 @@ class ApiConstant {
  static const String updateProfile = 'auth/updateprofile';
  static const String deleteAccount = 'auth/deleteaccount';
  static const String termandcondtion = 'auth/termscondition';
+ static const String privacyPolicy = 'auth/privacyPolicy';
  static const String faqs = 'auth/fandq';
 
  //songs

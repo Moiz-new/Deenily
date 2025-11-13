@@ -1,11 +1,9 @@
 import 'package:deenily/provider/PlayerStateProvider.dart';
-import 'package:deenily/provider/SongsStateProvider.dart';
 import 'package:deenily/screens/mini_player.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../Core/Constant/app_color.dart';
 import '../../l10n/app_localizations.dart';
-import '../../provider/app_state_provider.daet.dart';
 import '../../provider/mixedsong_provider.dart';
 import '../../models/mixedsong_model.dart';
 

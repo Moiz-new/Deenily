@@ -12,13 +12,17 @@ class TermsConditionProvider extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   String? get termsText => _termsText;
+  Map<String, dynamic>? termsData;
 
   Future<void> getTermsCondition() async {
     _isLoading = true;
     notifyListeners();
 
-    _termsText = await _service.fetchTermsCondition();
+    final data = await _service.fetchTermsCondition();
 
+    if (data != null) {
+      termsData = data;
+    }
     _isLoading = false;
     notifyListeners();
   }
@@ -46,7 +50,7 @@ bool _isFaqLoading =false;
       else{
         _faqError = 'Failed to fetch FAQs';
       }
-    }catch (e,st){
+    }catch (e){
       _faqError = 'Error fetching FAQs: $e';
     }
     _isFaqLoading = false;

@@ -1,33 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
-import 'dart:io';
-import 'package:deenily/models/dashboard_tagmodel.dart';
-import 'package:deenily/models/userplaylist_model.dart';
-import 'package:deenily/modules/auth/auth_service/number_signin_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-// Services & models
-import '../Core/services/player_servicee.dart';
-import '../main.dart';
-import '../models/albums_model.dart' as albumModel;
-import '../models/now_playing_model.dart';
 import '../models/songs_model.dart';
-import '../modules/search/apiservices/artist_apiservice.dart';
-import '../modules/setting/service/setting_api_service.dart';
-import '../screens/ads_screen.dart';
-import '../services/api_services/all_songs_apiservice.dart';
+
 import '../services/api_services/allfav_songs_apiservices.dart';
 import '../services/api_services/favorite_api_service.dart';
-import '../models/artist_model.dart' as artistModel;
-import '../models/dashboard_tagmodel.dart' as tagModel;
-import '../models/tranding_songs_model.dart' as trandingModel;
-import 'package:deenily/models/mixedsong_model.dart' as mixedModel;
-import 'package:deenily/models/now_playing_model.dart' as userplaylistModel;
 
 class FavoritesStateProvider extends ChangeNotifier {
   final Set<String> _favoriteSongIds = {};

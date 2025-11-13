@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import '../Core/Constant/app_color.dart';
 import '../Core/Constant/custom_button.dart';
 import '../modules/auth/ui/login_screen.dart';
-import '../provider/app_state_provider.daet.dart'; // adjust path to your LoginScreen
+// adjust path to your LoginScreen
 
 class LanguageChooseScreen extends StatefulWidget {
   const LanguageChooseScreen({super.key});
@@ -18,9 +18,6 @@ class LanguageChooseScreen extends StatefulWidget {
 class _LanguageChooseScreenState extends State<LanguageChooseScreen> {
   @override
   Widget build(BuildContext context) {
-    // Only needed if you use LanguageChangeController for locale switching
-    final langCtrl = context.read<LanguageChangeController>();
-
     return Scaffold(
       body: Stack(
         children: [

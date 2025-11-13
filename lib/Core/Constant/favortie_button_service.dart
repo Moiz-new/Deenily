@@ -2,7 +2,6 @@ import 'package:deenily/Core/utils/colorloader.dart';
 import 'package:deenily/provider/FavoritesStateProvider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../provider/app_state_provider.daet.dart';
 
 
 class FavoriteButton extends StatelessWidget {

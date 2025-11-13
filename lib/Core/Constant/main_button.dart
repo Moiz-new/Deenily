@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
 import 'app_color.dart';
 
 class MainButton extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed; // make nullable to allow disabled state
 
   const MainButton({
     Key? key,
@@ -13,31 +12,40 @@ class MainButton extends StatelessWidget {
     required this.onPressed,
   }) : super(key: key);
 
+  @override
   Widget build(BuildContext context) {
+    final bool isDisabled = onPressed == null;
+
     return SizedBox(
       width: double.infinity,
       height: 50,
       child: ElevatedButton(
-        onPressed: () {
+        onPressed: isDisabled
+            ? null
+            : () {
           HapticFeedback.mediumImpact();
-          onPressed();
+          onPressed!();
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColor.button_color,
+          backgroundColor: isDisabled
+              ? AppColor.button_color.withOpacity(0.5)
+              : AppColor.button_color,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(
-              color: Colors.white,
+            side: BorderSide(
+              color: isDisabled ? Colors.white24 : Colors.white,
               width: 1,
             ),
           ),
+          elevation: isDisabled ? 0 : 3,
         ),
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
+            color: isDisabled ? Colors.white70 : Colors.white,
           ),
         ),
       ),

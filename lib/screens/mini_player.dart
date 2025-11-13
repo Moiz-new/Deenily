@@ -5,7 +5,6 @@ import 'package:just_audio/just_audio.dart';
 import 'package:provider/provider.dart';
 
 import '../Core/Constant/app_color.dart';
-import '../provider/app_state_provider.daet.dart';
 import 'audioplayer_screen.dart';
 
 class MiniPlayer extends StatelessWidget {

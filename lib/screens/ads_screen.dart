@@ -31,19 +31,6 @@ class _AdScreenState extends State<AdScreen> {
     _startAutoShuffle();
   }
 
-  void _startCountdown() async {
-    while (secondsRemaining > 0 && mounted) {
-      await Future.delayed(const Duration(seconds: 1));
-      if (!mounted) return;
-      setState(() {
-        secondsRemaining--;
-      });
-    }
-
-    if (mounted && !isClosing) {
-      _closeAd();
-    }
-  }
 
   @override
   void dispose() {
@@ -53,11 +40,7 @@ class _AdScreenState extends State<AdScreen> {
     super.dispose();
   }
 
-  void _closeAd() {
-    if (isClosing) return;
-    isClosing = true;
-    Navigator.of(context).pop(); // return to the app and continue next song
-  }
+
 
   void _startAutoShuffle() {
     _adTimer?.cancel();
@@ -135,8 +118,6 @@ class _AdScreenState extends State<AdScreen> {
   Widget build(BuildContext context) {
     final adProvider = Provider.of<AdProvider>(context);
     final ad = adProvider.currentAd;
-
-    final mediaHeight = MediaQuery.of(context).size.height * 0.4;
 
     return Scaffold(
       body: adProvider.isLoading

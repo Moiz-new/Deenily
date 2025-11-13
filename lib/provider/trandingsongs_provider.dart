@@ -29,7 +29,7 @@ class TrendingProvider extends ChangeNotifier {
         _error = 'Failed to fetch trending songs';
         LoggerUtil.error(_error!, tag: 'TrendingProvider');
       }
-    } catch (e, st) {
+    } catch (e) {
       _error = 'Error: $e';
     }
 

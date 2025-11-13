@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:deenily/Core/Constant/api_constant.dart';
 import '../../models/ads_model.dart';
-import '../utils/logger_utils.dart';
 
 class AdService {
 

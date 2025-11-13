@@ -1,5 +1,4 @@
 import 'package:deenily/provider/AuthStateProvider.dart';
-import 'package:deenily/provider/app_state_provider.daet.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

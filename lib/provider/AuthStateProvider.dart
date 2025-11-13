@@ -1,14 +1,10 @@
 import 'dart:async';
-
+import 'package:deenily/modules/auth/auth_service/number_signin_service.dart';
+import 'package:deenily/modules/setting/service/setting_api_service.dart';
+import 'package:deenily/services/api_services/LanguageService.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:provider/provider.dart';
-
-import '../modules/setting/service/setting_api_service.dart';
-import 'PlayerStateProvider.dart';
 
 enum AuthMethod { none, google, phone }
 
@@ -25,32 +21,41 @@ class AuthStateProvider extends ChangeNotifier {
   String _jwtToken = '';
   bool _deletingAccount = false;
 
+  // Profile-related fields
+  String _name = '';
+  String _email = '';
+  String _coverImage = '';
+  String _phone = '';
+
+  final LanguageService languageService = LanguageService();
+  final NumberAuth numberAuth = NumberAuth();
+
   bool get showSplash => _showSplash;
-
   bool get languageSelected => _languageSelected;
-
   bool get isLoggedIn => _isLoggedIn;
-
   AuthMethod get authMethod => _authMethod;
-
   bool get onboardingCompleted => _onboardingCompleted;
-
   bool get loading => _loading;
-
   String get phoneNumber => _phoneNumber;
-
   String get jwtToken => _jwtToken;
-
   String get userid => _userid;
-
   bool get deletingAccount => _deletingAccount;
 
+  // Profile Getters
+  String get name => _name;
+  String get email => _email;
+  String get coverImage => _coverImage;
+  String get phone => _phone;
+
+  // Setters
   set jwtToken(String value) {
     _jwtToken = value;
+    notifyListeners();
   }
 
   set authMethod(AuthMethod value) {
     _authMethod = value;
+    notifyListeners();
   }
 
   void finishSplash() {
@@ -122,84 +127,64 @@ class AuthStateProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> deleteAccount(BuildContext context) async {
-    debugPrint('🟡 Step 1: Starting deleteAccount()');
-
-    if (_jwtToken.isEmpty) {
-      debugPrint('❌ Step 2: JWT token is empty, cannot delete account.');
-      return false;
-    }
+  Future<bool> deleteAccount() async {
+    if (_jwtToken.isEmpty) return false;
 
     _deletingAccount = true;
     notifyListeners();
-    debugPrint(
-      '🟢 Step 3: Set _deletingAccount = true and notified listeners.',
-    );
 
     bool success = false;
-
     try {
-      debugPrint('🟡 Step 4: Calling SettingApiService.deleteAccount()...');
       success = await SettingApiService.deleteAccount(_jwtToken);
-      debugPrint(
-        '🟢 Step 5: deleteAccount() API call completed. Success: $success',
-      );
-
-      if (success) {
-        debugPrint(
-          '🟡 Step 6: Account deleted successfully, calling logout()...',
-        );
-        if (context.mounted) {
-          logout(context);
-        } else {
-          debugPrint('⚠️ Context not mounted. Skipping logout().');
-        }
-        debugPrint('🟢 Step 7: logout() completed.');
-      } else {
-        debugPrint(
-          '⚠️ Step 6: deleteAccount() returned false, skipping logout().',
-        );
-      }
-    } catch (e, stackTrace) {
-      debugPrint('🚨 Step 8: Error deleting account: $e\n$stackTrace');
-    } finally {
-      _deletingAccount = false;
-      notifyListeners();
-      debugPrint(
-        '🟣 Step 9: Set _deletingAccount = false and notified listeners.',
-      );
+      if (success) await logout();
+    } catch (e) {
+      debugPrint('Error deleting account: $e');
     }
 
-    debugPrint('✅ Step 10: deleteAccount() finished. Final success: $success');
+    _deletingAccount = false;
+    notifyListeners();
     return success;
   }
 
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
-    await Future.delayed(const Duration(seconds: 2)); // splash delay
+    await Future.delayed(const Duration(seconds: 2));
 
     final token = prefs.getString('jwtToken');
     _languageSelected = prefs.containsKey('language_code');
     _onboardingCompleted = prefs.getBool('onboarding_completed') ?? false;
 
-    if (token != null && token.isNotEmpty) {
-      // ✅ Optional: validate token with backend if needed
-      _isLoggedIn = true;
-    } else {
-      _isLoggedIn = false;
-    }
-
+    _isLoggedIn = token != null && token.isNotEmpty;
     _showSplash = false;
     notifyListeners();
   }
 
-  void logout(BuildContext context) async {
+  Future<void> logout() async {
     _isLoggedIn = false;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('jwtToken');
-    await prefs.remove('isLoggedIn');
+    await prefs.clear();
     notifyListeners();
   }
+
+  bool showLinkEmail = false;
+  bool showLinkPhone = false;
+
+  void checkLoginMethod() {
+    User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    String? providerId = user.providerData.isNotEmpty
+        ? user.providerData.first.providerId
+        : null;
+
+    if (providerId == 'phone') {
+      showLinkEmail = true;
+    } else if (providerId == 'password' || providerId == 'google.com') {
+      showLinkPhone = true;
+    }
+    notifyListeners(); // if using Provider
+  }
+
 
   @override
   void dispose() {

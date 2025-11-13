@@ -5,7 +5,7 @@ import '../modules/search/apiservices/artist_apiservice.dart';
 class ArtistStateProvider extends ChangeNotifier {
   final Map<String, bool> _artistFollowState = {};
   String _jwtToken = '';
-  String _userid = '';
+  String userid = '';
 
   bool isArtistFollowed(String artistId) => _artistFollowState[artistId] ?? false;
 
@@ -14,7 +14,7 @@ class ArtistStateProvider extends ChangeNotifier {
   }
 
   void setUserId(String id) {
-    _userid = id;
+    userid = id;
   }
 
   Future<void> toggleFollowArtist(String artistId) async {

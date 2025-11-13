@@ -4,7 +4,6 @@ import 'package:deenily/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../provider/app_state_provider.daet.dart';
 
 class Onboarding extends StatefulWidget {
   const Onboarding({super.key});

@@ -28,7 +28,7 @@ class AlbumsProvider extends ChangeNotifier {
 
     try {
       final response = await _apiClient.getAlbums();
-      _albums = response?.albums ?? [];
+      _albums = response.albums;
       if (_albums.isEmpty) {
         _errorMessage = 'No albums found';
       }

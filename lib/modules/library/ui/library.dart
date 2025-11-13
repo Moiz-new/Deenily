@@ -229,7 +229,7 @@ class _LibraryState extends State<Library> with AutomaticKeepAliveClientMixin {
                           itemCount: artists.length,
                           itemBuilder: (context, index) {
                             final artist = artists[index];
-                            final songCount = artist.songs?.length ?? 0;
+                            final songCount = artist.songs.length;
 
                             return ListTile(
                               onTap: () {
@@ -265,7 +265,7 @@ class _LibraryState extends State<Library> with AutomaticKeepAliveClientMixin {
                                     : null,
                               ),
                               title: Text(
-                                artist.artistname ?? 'Unknown Artist',
+                                artist.artistname,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w500,

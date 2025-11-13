@@ -5,7 +5,6 @@ import 'package:just_audio/just_audio.dart';
 import 'package:provider/provider.dart';
 import '../AudioPlayerController.dart';
 import '../Core/Constant/app_color.dart';
-import '../provider/app_state_provider.daet.dart';
 import '../Core/Constant/favortie_button_service.dart';
 
 class AudioPlayerScreen extends StatefulWidget {

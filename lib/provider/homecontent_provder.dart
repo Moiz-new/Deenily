@@ -2,7 +2,6 @@ import 'package:deenily/provider/SongsStateProvider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'albums_provider.dart';
-import 'app_state_provider.daet.dart';
 import 'mixedsong_provider.dart';
 import 'tagsongs_provider.dart';
 import 'trandingsongs_provider.dart';

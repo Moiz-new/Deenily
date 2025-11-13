@@ -1,14 +1,9 @@
 import 'dart:async';
 import 'package:deenily/Core/Constant/app_color.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
-import '../firebase_options.dart';
-import '../provider/app_state_provider.daet.dart';
-import 'language_choose_screen.dart';
 
 class SplashOne extends StatefulWidget {
   const SplashOne({super.key});
@@ -27,28 +22,6 @@ class _SplashOneState extends State<SplashOne> {
     });
   }
 
-  Future<void> _initApp() async {
-    try {
-      // request permissions AFTER splash UI is visible
-      final statuses =
-          await [
-            Permission.storage,
-            Permission.manageExternalStorage,
-            // if Permission.audio isn't recognized in your version, use Permission.microphone
-            Permission.microphone,
-          ].request();
-
-      // optional: check statuses and handle denied/permanentlyDenied cases
-      // e.g. if (statuses[Permission.storage]?.isDenied ?? true) { ... }
-
-      // short optional delay to improve UX
-      await Future.delayed(const Duration(milliseconds: 300));
-    } catch (e) {
-      debugPrint('Splash init error: $e');
-    } finally {
-      if (mounted) context.read<AuthStateProvider>().finishSplash();
-    }
-  }
 
   @override
   Widget build(BuildContext context) {

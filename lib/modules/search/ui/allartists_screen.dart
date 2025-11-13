@@ -2,7 +2,6 @@ import 'package:deenily/Core/Constant/app_color.dart';
 import 'package:deenily/Core/utils/colorloader.dart';
 import 'package:deenily/l10n/app_localizations.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
-import 'package:deenily/provider/app_state_provider.daet.dart';
 import 'package:deenily/provider/artists_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

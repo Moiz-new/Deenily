@@ -1,4 +1,3 @@
-import 'package:audio_service/audio_service.dart';
 import 'package:deenily/Core/controller/language_change_controller.dart';
 import 'package:deenily/provider/ArtistStateProvider.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
@@ -7,13 +6,13 @@ import 'package:deenily/provider/NewAdProvider.dart';
 import 'package:deenily/provider/PlayerStateProvider.dart';
 import 'package:deenily/provider/SongsStateProvider.dart';
 import 'package:deenily/provider/albums_provider.dart';
-import 'package:deenily/provider/app_state_provider.daet.dart' hide AuthMethod;
 import 'package:deenily/provider/artists_provider.dart';
 import 'package:deenily/provider/delete_provider.dart';
 import 'package:deenily/provider/following_artist_provider.dart';
 import 'package:deenily/provider/homecontent_provder.dart';
 import 'package:deenily/provider/mixedsong_provider.dart';
 import 'package:deenily/provider/playlist_provider.dart';
+import 'package:deenily/provider/privacy_policy_provider.dart';
 import 'package:deenily/provider/searchprovider.dart';
 import 'package:deenily/provider/tagsongs_provider.dart';
 import 'package:deenily/provider/terms_fqs_provider.dart';
@@ -34,7 +33,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'Core/services/player_servicee.dart';
 import 'firebase_options.dart';
 import 'modules/auth/ui/login_screen.dart';
-import 'modules/auth/ui/onboarding.dart';
 import 'modules/auth/ui/otp_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -86,6 +84,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => MixedSongProvider()),
         ChangeNotifierProvider(create: (_) => HomeContentProvider()),
         ChangeNotifierProvider(create: (_) => DeleteAccountProvider()),
+        ChangeNotifierProvider(create: (_) => PrivacyPolicyProvider()),
       ],
       child: const MyApp(),
     ),

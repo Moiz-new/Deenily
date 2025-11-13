@@ -235,7 +235,7 @@ abstract class AppLocalizations {
   /// No description provided for @mixedforyou.
   ///
   /// In en, this message translates to:
-  /// **'Mixed for you'**
+  /// **'Newly Added'**
   String get mixedforyou;
 
   /// No description provided for @allsongs.

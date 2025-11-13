@@ -1,4 +1,5 @@
-import 'package:deenily/Core/utils/colorloader.dart';
+// ignore_for_file: body_might_complete_normally_catch_error
+
 import 'package:deenily/modules/homecontent/ablums_list.dart';
 import 'package:deenily/modules/homecontent/albums_carousel.dart';
 import 'package:deenily/modules/homecontent/mixed_songs_scren.dart';
@@ -16,12 +17,10 @@ import '../modules/library/ui/library.dart';
 import '../modules/search/ui/search_screen.dart';
 import '../modules/setting/setting.dart';
 import '../provider/albums_provider.dart';
-import '../provider/app_state_provider.daet.dart';
 import '../provider/homecontent_provder.dart';
 import '../provider/mixedsong_provider.dart';
 import '../provider/tagsongs_provider.dart';
 import '../provider/trandingsongs_provider.dart';
-import 'audioplayer_screen.dart';
 import 'mini_player.dart';
 
 class HomeScreen extends StatefulWidget {

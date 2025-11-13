@@ -34,7 +34,7 @@ class _TopSongsScreenState extends State<TopSongsScreen> {
 
   void _loadMore() {
     final provider = context.read<TrendingProvider>();
-    final totalSongs = provider.trendingData?.songs?.length ?? 0;
+    final totalSongs = provider.trendingData?.songs.length ?? 0;
 
     if (_currentMax < totalSongs) {
       setState(() {

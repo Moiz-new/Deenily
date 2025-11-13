@@ -1,5 +1,4 @@
 import 'package:deenily/Core/utils/colorloader.dart';
-import 'package:deenily/models/artist_model.dart';
 import 'package:deenily/provider/PlayerStateProvider.dart';
 import 'package:deenily/provider/following_artist_provider.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
@@ -97,7 +96,7 @@ class _ArtistsSongScreenState extends State<ArtistsSongScreen> {
               );
             }
 
-            final songs = artist.songs ?? [];
+            final songs = artist.songs;
 
             return Column(
               children: [
@@ -153,7 +152,7 @@ class _ArtistsSongScreenState extends State<ArtistsSongScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  artist.artistname ?? 'Unknown Artist',
+                                  artist.artistname,
                                   style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
@@ -242,15 +241,15 @@ class _ArtistsSongScreenState extends State<ArtistsSongScreen> {
                                 : null,
                           ),
                           title: Text(
-                            song.title ?? 'Unknown Title',
+                            song.title,
                             style: const TextStyle(color: Colors.white),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           subtitle: Text(
-                            song.artists != null && song.artists!.isNotEmpty
-                                ? song.artists!
-                                .map((a) => a.artistname ?? 'Unknown')
+                            song.artists.isNotEmpty
+                                ? song.artists
+                                .map((a) => a.artistname)
                                 .join(", ")
                                 : 'Unknown Artist',
                             style: const TextStyle(color: Colors.grey),

@@ -1,12 +1,11 @@
 import 'package:deenily/Core/Constant/main_button.dart';
 import 'package:deenily/modules/setting/faqs_screen.dart';
-import 'package:deenily/modules/setting/porfile_screen.dart';
-import 'package:deenily/modules/setting/select_language.dart';
+import 'package:deenily/modules/setting/privacy_policy.dart';
+import 'package:deenily/modules/setting/profile/porfile_screen.dart';
 import 'package:deenily/modules/setting/terms_condtion_screen.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
 import 'package:deenily/provider/PlayerStateProvider.dart';
 import 'package:deenily/provider/delete_provider.dart';
-import 'package:deenily/screens/ads_screen.dart';
 import 'package:deenily/screens/language_choose_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -15,11 +14,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart' show SharedPreferences;
 import '../../Core/Constant/app_color.dart';
-import '../../Core/services/player_servicee.dart';
 import '../../main.dart';
-import '../../provider/app_state_provider.daet.dart';
-import '../auth/ui/login_screen.dart';
-import 'helpcenter_screen.dart';
 import 'package:deenily/l10n/app_localizations.dart';
 
 class Setting extends StatefulWidget {
@@ -35,7 +30,6 @@ class _SettingState extends State<Setting> {
 
   @override
   Widget build(BuildContext context) {
-    final User? user = _auth.currentUser;
 
     return Scaffold(
       appBar: AppBar(
@@ -110,6 +104,14 @@ class _SettingState extends State<Setting> {
                           },
                         ),
                         _buildInfoRow(
+                          icon: Icons.lock,
+                          title: "Privacy Policy",
+                          onTap: () {
+                            Navigator.push(context,
+                                MaterialPageRoute(builder: (context) => PrivacyPolicy()));
+                          },
+                        ),
+                        _buildInfoRow(
                           icon: Icons.article,
                           title: AppLocalizations.of(context)!.terms,
                           onTap: () {
@@ -130,14 +132,6 @@ class _SettingState extends State<Setting> {
                           title: AppLocalizations.of(context)!.deleteaccount,
                           onTap: () {
                             _showDeleteAccountDialog(context);
-                          },
-                        ),
-                        _buildInfoRow(
-                          icon: Icons.ads_click,
-                          title: 'Ads Screen',
-                          onTap: () {
-                            Navigator.push(context,
-                                MaterialPageRoute(builder: (context) => AdScreen()));
                           },
                         ),
                       ],
@@ -210,7 +204,7 @@ class _SettingState extends State<Setting> {
       print("✅ Firebase + Google signed out");
 
       // ✅ Update Auth Provider
-       context.read<AuthStateProvider>().logout(context);
+       context.read<AuthStateProvider>().logout();
       print("✅ Auth provider updated");
 
       // Small delay for cleanup

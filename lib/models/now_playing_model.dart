@@ -7,7 +7,6 @@ import 'package:deenily/models/dashboard_tagmodel.dart' as tagModel;
 import 'package:deenily/models/tranding_songs_model.dart' as trandingModel;
 import 'package:deenily/models/user_following_artists_model.dart' as userfollowingModel;
 import 'package:deenily/models/mixedsong_model.dart' as mixedModel;
-import 'package:deenily/models/searchresult_model.dart' as searchModel;
 import 'package:deenily/models/userplaylist_model.dart' as userPlaylistModel;
 import 'package:flutter/material.dart';
 
@@ -93,15 +92,15 @@ class NowPlayingSong {
 
   /// Factory for Trending song
   factory NowPlayingSong.fromTrendingModel(trandingModel.SongData s) {
-    final artistsStr = (s.artists != null && s.artists.isNotEmpty)
-        ? s.artists.map((a) => a.artistName ?? '').join(', ')
+    final artistsStr = (s.artists.isNotEmpty)
+        ? s.artists.map((a) => a.artistName).join(', ')
         : 'Unknown Artist';
 
     return NowPlayingSong(
-      id: s.songId ?? '',
-      title: s.title ?? '',
-      audioUrl: s.audioUrl ?? '',
-      coverImage: s.coverImage ?? '',
+      id: s.songId,
+      title: s.title,
+      audioUrl: s.audioUrl,
+      coverImage: s.coverImage,
       artists: artistsStr,
     );
   }
@@ -112,8 +111,8 @@ class NowPlayingSong {
     return NowPlayingSong(
       id: s.id,
       title: s.title,
-      audioUrl: s.audioUrl ?? '',
-      coverImage: s.coverImage ?? '',
+      audioUrl: s.audioUrl,
+      coverImage: s.coverImage,
       artists: artistsStr,
     );
   }
@@ -132,13 +131,13 @@ class NowPlayingSong {
     }
 
     // Handle artists list
-    final artistsStr = (s.artists != null && s.artists.isNotEmpty)
+    final artistsStr = (s.artists.isNotEmpty)
         ? s.artists.join(', ')
         : 'Unknown Artist';
 
     return NowPlayingSong(
-      id: s.id ?? '',
-      title: s.title ?? 'Unknown',
+      id: s.id,
+      title: s.title,
       audioUrl: s.audioUrl!,
       coverImage: s.coverImage ?? '',
       artists: artistsStr,
@@ -148,8 +147,8 @@ class NowPlayingSong {
   /// Factory for Following Artist Song
   factory NowPlayingSong.fromuserPlaylist(userfollowingModel.Song s) {
     // Handle null checks for artists list
-    final artistsStr = (s.artists != null && s.artists!.isNotEmpty)
-        ? s.artists!.map((a) => a.artistname ?? 'Unknown').join(', ')
+    final artistsStr = (s.artists.isNotEmpty)
+        ? s.artists.map((a) => a.artistname).join(', ')
         : 'Unknown Artist';
 
     // Validate audio URL
@@ -158,8 +157,8 @@ class NowPlayingSong {
     }
 
     return NowPlayingSong(
-      id: s.id ?? '',
-      title: s.title ?? 'Unknown',
+      id: s.id,
+      title: s.title,
       audioUrl: s.audioUrl!,
       coverImage: s.coverImage ?? '',
       artists: artistsStr,

@@ -1,5 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart'
-    show CachedNetworkImage;
 import 'package:deenily/Core/utils/colorloader.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
 import 'package:deenily/provider/PlayerStateProvider.dart';
@@ -10,11 +8,9 @@ import '../../../Core/Constant/app_color.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/songs_model.dart'; // <--- Ensure this model is the 'Song' model expected by PlayerStateProvider
 import '../../../models/userplaylist_model.dart';
-import '../../../provider/app_state_provider.daet.dart';
 import '../../../provider/playlist_provider.dart';
 import '../../../screens/audioplayer_screen.dart';
 import '../../../screens/mini_player.dart';
-import '../../../services/api_services/all_songs_apiservice.dart';
 
 class PlaylistDetailScreen extends StatefulWidget {
   final String playlistId;
@@ -35,8 +31,6 @@ class PlaylistDetailScreen extends StatefulWidget {
 class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
   Set<String> selectedSongIds = {};
   bool multiSelectMode = false;
-  final FocusNode _focusNode = FocusNode();
-  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {

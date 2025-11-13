@@ -1,7 +1,6 @@
 // --- Follow Button Widget ---
 import 'package:deenily/modules/search/apiservices/artist_apiservice.dart';
 import 'package:flutter/material.dart';
-import '../../../Core/Constant/followunfollow_artist_button_service.dart';
 
 class FollowButton extends StatefulWidget {
   final String artistId;

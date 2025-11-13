@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:deenily/provider/AuthStateProvider.dart';
 import 'package:flutter/material.dart';
-import 'package:deenily/provider/app_state_provider.daet.dart';
 import 'package:just_audio/just_audio.dart';
 import '../Core/services/player_servicee.dart';
 import '../provider/NewAdProvider.dart';
@@ -234,7 +233,7 @@ class AudioPlayerController {
           onTimeout: () {},
         );
 
-        final jwtToken = appState.jwtToken ?? '';
+        final jwtToken = appState.jwtToken;
         if (jwtToken.isEmpty) {
           debugPrint('❌ No JWT token available');
           _proceedWithoutAd(adProvider, isFromCompletion);

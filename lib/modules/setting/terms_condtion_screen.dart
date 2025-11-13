@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../Core/Constant/app_color.dart';
-import '../../l10n/app_localizations.dart';
-
 import '../../provider/terms_fqs_provider.dart';
 
 class TermsCondtionScreen extends StatefulWidget {
@@ -30,19 +28,13 @@ class _TermsCondtionScreenState extends State<TermsCondtionScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: const Icon(
-            Icons.arrow_back_ios,
-            size: 16,
-            color: Colors.white,
-          ),
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back_ios, size: 16, color: Colors.white),
         ),
-        title: Text(
-          AppLocalizations.of(context)!.termandcondition,
-          style: const TextStyle(
-            fontSize: 24,
+        title: const Text(
+          "Terms & Conditions",
+          style: TextStyle(
+            fontSize: 20,
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
@@ -52,21 +44,16 @@ class _TermsCondtionScreenState extends State<TermsCondtionScreen> {
         elevation: 0,
       ),
       body: Container(
-        width: double.infinity,
-        height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppColor.backgound_u,
-              AppColor.backgound_l,
-            ],
+            colors: [AppColor.backgound_u, AppColor.backgound_l],
           ),
         ),
         child: provider.isLoading
             ? const Center(child: CircularProgressIndicator(color: Colors.white))
-            : provider.termsText == null
+            : provider.termsData == null
             ? const Center(
           child: Text(
             'Failed to load Terms & Conditions.',
@@ -75,15 +62,81 @@ class _TermsCondtionScreenState extends State<TermsCondtionScreen> {
         )
             : SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          child: Text(
-            textAlign: TextAlign.justify,
-            provider.termsText!,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              height: 1.7,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                provider.termsData!['title'] ?? '',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
 
-            ),
+              const Divider(color: Colors.white54, height: 24),
+
+              // Display sections dynamically
+              ...List.generate(
+                (provider.termsData!['sections'] as List).length,
+                    (index) {
+                  final section = provider.termsData!['sections'][index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "${section['id']}. ${section['title']}",
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        if (section['content'] is String)
+                          Text(
+                            section['content'],
+                            textAlign: TextAlign.justify,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              height: 1.6,
+                            ),
+                          )
+                        else if (section['content'] is List)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: (section['content'] as List)
+                                .map<Widget>(
+                                  (item) => Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 2),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text("• ",
+                                        style: TextStyle(color: Colors.white70)),
+                                    Expanded(
+                                      child: Text(
+                                        item.toString(),
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          height: 1.6,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                                .toList(),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),

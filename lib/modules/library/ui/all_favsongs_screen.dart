@@ -6,9 +6,8 @@ import 'package:provider/provider.dart';
 
 import '../../../Core/Constant/app_color.dart';
 import '../../../Core/utils/colorloader.dart';
-import '../../../provider/app_state_provider.daet.dart';
 import '../../../screens/mini_player.dart';
-import '../../../Core/Constant/favortie_button_service.dart'; // contains FavoriteButton
+// contains FavoriteButton
 
 class AllFavsongsScreen extends StatefulWidget {
   const AllFavsongsScreen({Key? key}) : super(key: key);
@@ -114,7 +113,7 @@ class _AllFavsongsScreenState extends State<AllFavsongsScreen> {
                               ? (song.artists as List)
                               .map((a) => a.toString())
                               .join(', ')
-                              : (song.artists ?? ''),
+                              : (song.artists),
                           style: const TextStyle(color: Colors.grey),
                         ),
 

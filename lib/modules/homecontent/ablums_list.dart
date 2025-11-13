@@ -3,7 +3,6 @@ import 'package:deenily/screens/mini_player.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../Core/Constant/app_color.dart';
-import '../../l10n/app_localizations.dart';
 import '../../provider/albums_provider.dart';
 import '../homecontent/albums_songs_screen.dart';
 

@@ -1,8 +1,6 @@
-import 'package:deenily/Core/utils/colorloader.dart';
 import 'package:deenily/models/artist_model.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
 import 'package:deenily/provider/PlayerStateProvider.dart';
-import 'package:deenily/provider/app_state_provider.daet.dart';
 import 'package:deenily/provider/artists_provider.dart';
 import 'package:deenily/screens/mini_player.dart';
 import 'package:flutter/material.dart';
@@ -74,8 +72,7 @@ class _ArtistSongsScreenState extends State<ArtistSongsScreen> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: Image.network(
-                          currentArtist!.profileImage ??
-                              'https://via.placeholder.com/80',
+                          currentArtist!.profileImage,
                           width: 80,
                           height: 80,
                           fit: BoxFit.cover,
@@ -148,7 +145,7 @@ class _ArtistSongsScreenState extends State<ArtistSongsScreen> {
                     leading: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: Image.network(
-                        song.coverImage ?? 'https://via.placeholder.com/50',
+                        song.coverImage,
                         width: 50,
                         height: 50,
                         fit: BoxFit.cover,
