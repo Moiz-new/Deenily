@@ -214,6 +214,18 @@ abstract class AppLocalizations {
   /// **'OTP verification failed '**
   String get otpverff;
 
+  /// No description provided for @unknownArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Artist'**
+  String get unknownArtist;
+
+  /// No description provided for @unknownArtistDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Used when artist name is missing'**
+  String get unknownArtistDescription;
+
   /// No description provided for @home.
   ///
   /// In en, this message translates to:

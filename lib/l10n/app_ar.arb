@@ -12,10 +12,13 @@
   "otpsend": "تم إرسال OTP بنجاح",
   "somethingWentWrong": "حدث خطأ ما",
   "trendingsongs": "الأغاني الشائعة",
+  "unknownArtist": "فنان غير معروف",
+  "privacyPolicy": "سياسة الخصوصية",
 
 
 
-  "otpverification": "تأكيد رمز OTP",
+
+  "otpverification": "تأكيد رمز",
   "enterotp": "أدخل رمز OTP",
   "codesent": "تم إرسال رمز مكون من 4 أرقام إلى ",
   "verifyotp": "تحقق من OTP",

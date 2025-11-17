@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'package:deenily/Core/services/player_servicee.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/NewAdModel.dart';
@@ -31,12 +33,23 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
   @override
   void initState() {
     super.initState();
+
+    // 🔥 IMPORTANT: Force stop background audio (fix overlapping song issue)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        final svc = context.read<PlayerServicee>();
+        svc.audioPlayer.stop();        // fully stop just_audio
+        svc.audioPlayer.setVolume(0);  // mute as extra safety
+      } catch (_) {}
+    });
+
     _remainingSeconds = widget.ad.duration;
     _startCountdown();
 
-    // FIXED: Initialize in microtask to prevent ANR
+    // Initialize ad content (video/audio/image)
     Future.microtask(() => _initializePlayer());
   }
+
 
   /// FIXED: Initialize player asynchronously with better error handling
   Future<void> _initializePlayer() async {

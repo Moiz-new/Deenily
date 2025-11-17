@@ -41,21 +41,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (user == null) return;
 
-    // Determine the provider (email, google, or phone)
+    // Detect provider login correctly
     if (user.providerData.isNotEmpty) {
       for (var provider in user.providerData) {
         debugPrint("🔍 Provider ID: ${provider.providerId}");
 
         if (provider.providerId == 'password' ||
             provider.providerId == 'google.com') {
-          // Email-based login (Firebase or Google)
+          // Email login
           setState(() {
-            email = user.email ?? email;
+            if (user.email != null && user.email!.isNotEmpty) {
+              email = user.email!;
+            }
           });
         } else if (provider.providerId == 'phone') {
-          // Phone-based login
+          // Phone login
           setState(() {
-            phone = user.phoneNumber ?? phone;
+            if (user.phoneNumber != null && user.phoneNumber!.isNotEmpty) {
+              phone = user.phoneNumber!;
+            }
           });
         }
       }
@@ -170,15 +174,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           bottom: 0,
                           right: 4,
                           child: GestureDetector(
-                            onTap:
-                                () => showDialog(
-                                  context: context,
-                                  builder:
-                                      (_) => EditProfileDialog(
-                                        currentName: name,
-                                        coverImage: coverImage,
-                                      ),
-                                ),
+                            onTap: () async {
+                              await showDialog(
+                                context: context,
+                                builder:
+                                    (_) => EditProfileDialog(
+                                      currentName: name,
+                                      coverImage: coverImage,
+                                    ),
+                              );
+
+                              // 🔥 Refresh profile after update
+                              await _fetchProfile();
+                            },
+
                             child: CircleAvatar(
                               radius: 18,
                               backgroundColor: Colors.white,
@@ -241,8 +250,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                     const SizedBox(height: 30),
-
-                    // ✅ Show linking section only if not both linked
                     if (!bothLinked)
                       Column(
                         children: [
@@ -437,16 +444,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final token = context.read<AuthStateProvider>().jwtToken;
       final prefs = await SharedPreferences.getInstance();
+
       final savedName = prefs.getString('user_name');
       final savedEmail = prefs.getString('user_email');
       final savedPhone = prefs.getString('mobile_number');
       final savedPhoto = prefs.getString('cover_image');
 
+      // IMPORTANT FIX:
+      // Do not overwrite email/phone if Firebase already detected them.
       setState(() {
-        name = savedName ?? '';
-        email = savedEmail ?? '';
-        phone = savedPhone ?? '';
-        coverImage = savedPhoto ?? '';
+        name = savedName ?? name;
+
+        email = savedEmail?.isNotEmpty == true ? savedEmail! : email;
+        phone = savedPhone?.isNotEmpty == true ? savedPhone! : phone;
+
+        coverImage = savedPhoto ?? coverImage;
         loading = false;
       });
 
@@ -461,16 +473,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final profileData = result['data'];
       if (profileData == null) return;
 
+      // Save updated profile locally
       await prefs.setString('user_name', profileData['name'] ?? '');
       await prefs.setString('user_email', profileData['email'] ?? '');
       await prefs.setString('mobile_number', profileData['phone'] ?? '');
       await prefs.setString('cover_image', profileData['coverImage'] ?? '');
 
+      // Do NOT overwrite email/phone with empty values
       setState(() {
         name = profileData['name'] ?? name;
-        email = profileData['email'] ?? email;
-        phone = profileData['phone'] ?? phone;
-        coverImage = profileData['coverImage'] ?? coverImage;
+
+        email =
+            (profileData['email']?.isNotEmpty == true)
+                ? profileData['email']
+                : email;
+
+        phone =
+            (profileData['phone']?.isNotEmpty == true)
+                ? profileData['phone']
+                : phone;
+
+        coverImage =
+            profileData['coverImage']?.isNotEmpty == true
+                ? profileData['coverImage']
+                : coverImage;
       });
     } catch (e) {
       LoggerUtil.error('Profile fetch exception: $e', tag: 'ProfileScreen');

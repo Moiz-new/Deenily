@@ -30,8 +30,8 @@ class _LibraryState extends State<Library> with AutomaticKeepAliveClientMixin {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-
-      _loadData(); // Load once after the first frame
+      _loadData();
+      didChangeDependencies();
     });
   }
 
@@ -80,7 +80,7 @@ class _LibraryState extends State<Library> with AutomaticKeepAliveClientMixin {
     }
   }
 
-  // Future<void> _onRefresh() async {
+  // Future<void> _onRefrefsh() async {
   //   final appState = context.read<AuthStateProvider>();
   //   await Future.wait([
   //     context.read<PlaylistProvider>().fetchUserPlaylists(appState),

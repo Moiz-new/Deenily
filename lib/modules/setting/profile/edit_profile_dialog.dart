@@ -65,6 +65,8 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                   ),
                 ),
                 const SizedBox(height: 12),
+
+                /// Avatar
                 Center(
                   child: Stack(
                     children: [
@@ -80,7 +82,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                           onTap: () async {
                             final picked = await _pickImageFromDialog();
                             if (picked != null) {
-                              setState(() => _pickedImage = picked);
+                              // Only update using dialog state
                               setStateDialog(() => _pickedImage = picked);
                             }
                           },
@@ -98,7 +100,10 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                     ],
                   ),
                 ),
+
                 const SizedBox(height: 12),
+
+                /// Name field
                 TextField(
                   controller: _nameController,
                   style: const TextStyle(color: Colors.white),
@@ -118,7 +123,10 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                     ),
                   ),
                 ),
+
                 const SizedBox(height: 20),
+
+                /// Buttons
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -135,9 +143,13 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                           ? null
                           : () async {
                         final newName = _nameController.text.trim();
+
                         if (newName.isNotEmpty || _pickedImage != null) {
-                          Navigator.pop(context);
+                          // 1️⃣ Update profile first
                           await _updateProfile(newName, _pickedImage);
+
+                          // 2️⃣ Then close the dialog
+                          if (mounted) Navigator.pop(context);
                         }
                       },
                       child: Text(
@@ -155,6 +167,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     );
   }
 
+  /// Avatar builder
   Widget _buildDialogAvatar() {
     if (_pickedImage != null) {
       return ClipOval(
@@ -180,14 +193,12 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
               strokeWidth: 2,
             ),
           ),
-          errorWidget: (context, url, error) {
-            return Text(
-              widget.currentName.isNotEmpty
-                  ? widget.currentName[0].toUpperCase()
-                  : "U",
-              style: const TextStyle(fontSize: 30, color: Colors.white),
-            );
-          },
+          errorWidget: (context, url, error) => Text(
+            widget.currentName.isNotEmpty
+                ? widget.currentName[0].toUpperCase()
+                : "U",
+            style: const TextStyle(fontSize: 30, color: Colors.white),
+          ),
         ),
       );
     }
@@ -200,8 +211,10 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     );
   }
 
+  /// Image picker
   Future<File?> _pickImageFromDialog() async {
     File? pickedFile;
+
     await showModalBottomSheet(
       context: context,
       backgroundColor: AppColor.add_playlist,
@@ -214,15 +227,14 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
           children: [
             ListTile(
               leading: const Icon(Icons.camera_alt, color: Colors.white),
-              title: const Text('Camera',
-                  style: TextStyle(color: Colors.white)),
+              title: const Text('Camera', style: TextStyle(color: Colors.white)),
               onTap: () async {
                 final picker = ImagePicker();
                 try {
-                  final file = await picker
-                      .pickImage(
-                      source: ImageSource.camera, imageQuality: 70)
-                      .timeout(const Duration(seconds: 30));
+                  final file = await picker.pickImage(
+                    source: ImageSource.camera,
+                    imageQuality: 70,
+                  );
                   if (file != null) pickedFile = File(file.path);
                 } catch (e) {
                   LoggerUtil.error('Camera error: $e', tag: 'EditProfile');
@@ -232,15 +244,15 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
             ),
             ListTile(
               leading: const Icon(Icons.photo, color: Colors.white),
-              title: const Text('Gallery',
-                  style: TextStyle(color: Colors.white)),
+              title:
+              const Text('Gallery', style: TextStyle(color: Colors.white)),
               onTap: () async {
                 final picker = ImagePicker();
                 try {
-                  final file = await picker
-                      .pickImage(
-                      source: ImageSource.gallery, imageQuality: 70)
-                      .timeout(const Duration(seconds: 30));
+                  final file = await picker.pickImage(
+                    source: ImageSource.gallery,
+                    imageQuality: 70,
+                  );
                   if (file != null) pickedFile = File(file.path);
                 } catch (e) {
                   LoggerUtil.error('Gallery error: $e', tag: 'EditProfile');
@@ -252,26 +264,31 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
         ),
       ),
     );
+
     return pickedFile;
   }
 
+  /// Profile update API
   Future<void> _updateProfile(String newName, File? newImage) async {
     if (!mounted) return;
 
     final token = context.read<AuthStateProvider>().jwtToken;
     if (token.isEmpty) {
-      AnimatedSnackbar(
-          success: false, message: 'Please login first');
+      AnimatedSnackbar(success: false, message: 'Please login first');
       return;
     }
 
     setState(() => _loading = true);
-
     try {
       final result = await NumberAuth()
-          .updateProfile(token: token, name: newName, coverImageFile: newImage)
+          .updateProfile(
+        token: token,
+        name: newName,
+        coverImageFile: newImage,
+      )
           .timeout(const Duration(seconds: 15));
 
+      if (!mounted) return;
       setState(() => _loading = false);
 
       if (result['success'] == true) {
@@ -279,25 +296,33 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
         final prefs = await SharedPreferences.getInstance();
 
         if (updatedUser != null) {
-          final newNameValue = updatedUser['name'] ?? newName;
-          final newCoverImage = updatedUser['coverImage'] ?? widget.coverImage;
-
-          await prefs.setString('user_name', newNameValue);
-          await prefs.setString('cover_image', newCoverImage);
-
-          AnimatedSnackbar(
-              success: true, message: 'Profile updated successfully!');
+          await prefs.setString(
+            'user_name',
+            updatedUser['name'] ?? newName,
+          );
+          await prefs.setString(
+            'cover_image',
+            updatedUser['coverImage'] ?? widget.coverImage,
+          );
         }
+
+        AnimatedSnackbar(
+          success: true,
+          message: 'Profile updated successfully!',
+        );
       } else {
         AnimatedSnackbar(
-            success: false,
-            message: result['message'] ?? 'Failed to update profile.');
+          success: false,
+          message: result['message'] ?? 'Failed to update profile.',
+        );
       }
     } catch (e) {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
       LoggerUtil.error('Profile update error: $e', tag: 'EditProfile');
       AnimatedSnackbar(
-          success: false, message: 'Error updating profile');
+        success: false,
+        message: 'Error updating profile',
+      );
     }
   }
 }

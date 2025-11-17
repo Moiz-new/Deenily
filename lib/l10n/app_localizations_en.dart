@@ -66,6 +66,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otpverff => 'OTP verification failed ';
 
   @override
+  String get unknownArtist => 'Unknown Artist';
+
+  @override
+  String get unknownArtistDescription => 'Used when artist name is missing';
+
+  @override
   String get home => 'Home';
 
   @override

@@ -200,27 +200,21 @@ class _SongsScreenState extends State<SongsScreen> {
               if (_searchController.text.isNotEmpty &&
                   _searchController.text.length < 3)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 5,
+                  ),
                   child: Row(
                     children: const [
-                      Icon(
-                        Icons.info_outline,
-                        color: Colors.white54,
-                        size: 16,
-                      ),
+                      Icon(Icons.info_outline, color: Colors.white54, size: 16),
                       SizedBox(width: 8),
                       Text(
                         "Type at least 3 characters to search",
-                        style: TextStyle(
-                          color: Colors.white54,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.white54, fontSize: 12),
                       ),
                     ],
                   ),
                 ),
-
-              // Songs list
               Expanded(
                 child: provider.isLoading
                     ? const Center(
@@ -229,47 +223,84 @@ class _SongsScreenState extends State<SongsScreen> {
                     strokeWidth: 2,
                   ),
                 )
-                    : provider.songs.isEmpty
+                    : _searchController.text.isEmpty
+                // ---------------------------------------------------------------
+                // BEFORE USER TYPES ANYTHING
+                // ---------------------------------------------------------------
                     ? Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        _searchController.text.isEmpty
-                            ? Icons.library_music_outlined
-                            : Icons.search_off,
-                        size: 64,
-                        color: Colors.white30,
-                      ),
-                      const SizedBox(height: 16),
+                    children: const [
+                      Icon(Icons.search, size: 70, color: Colors.white30),
+                      SizedBox(height: 16),
                       Text(
-                        _searchController.text.isEmpty
-                            ? "No songs available"
-                            : "No songs found",
-                        style: const TextStyle(
+                        "Please search a song",
+                        style: TextStyle(
                           color: Colors.white70,
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      if (_searchController.text.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: TextButton.icon(
-                            onPressed: _fetchSongsWithTimeout,
-                            icon: const Icon(
-                              Icons.refresh,
-                              color: Colors.white70,
-                            ),
-                            label: const Text(
-                              'Tap to reload',
-                              style: TextStyle(color: Colors.white70),
-                            ),
-                          ),
+                      SizedBox(height: 8),
+                      Text(
+                        "Start typing to search",
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 12,
                         ),
+                      ),
                     ],
                   ),
                 )
+
+                    : _searchController.text.length < 3
+                // ---------------------------------------------------------------
+                // LESS THAN 3 CHARACTERS TYPED
+                // ---------------------------------------------------------------
+                    ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Icon(Icons.info_outline, size: 60, color: Colors.white30),
+                      SizedBox(height: 16),
+                      Text(
+                        "Type at least 3 characters",
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+
+                    : provider.songs.isEmpty
+                // ---------------------------------------------------------------
+                // USER SEARCHED (>=3 chars) BUT NO RESULTS FOUND
+                // ---------------------------------------------------------------
+                    ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Icon(Icons.search_off,
+                          size: 70, color: Colors.white30),
+                      SizedBox(height: 16),
+                      Text(
+                        "No songs found",
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+
+                // ---------------------------------------------------------------
+                // RESULTS AVAILABLE
+                // ---------------------------------------------------------------
                     : RefreshIndicator(
                   onRefresh: _fetchSongsWithTimeout,
                   color: Colors.white,
@@ -366,7 +397,7 @@ class _SongsScreenState extends State<SongsScreen> {
                     },
                   ),
                 ),
-              ),
+              )
             ],
           ),
         ),
@@ -377,8 +408,14 @@ class _SongsScreenState extends State<SongsScreen> {
 
   Future<void> _playSong(BuildContext context, int index) async {
     try {
-      final searchProvider = Provider.of<SearchProvider>(context, listen: false);
-      final playerProvider = Provider.of<PlayerStateProvider>(context, listen: false);
+      final searchProvider = Provider.of<SearchProvider>(
+        context,
+        listen: false,
+      );
+      final playerProvider = Provider.of<PlayerStateProvider>(
+        context,
+        listen: false,
+      );
 
       // Validate that we have songs
       if (searchProvider.songs.isEmpty) {
@@ -386,9 +423,10 @@ class _SongsScreenState extends State<SongsScreen> {
       }
 
       // Convert SearchresultModel objects to NowPlayingSong using factory method
-      final nowPlayingSongs = searchProvider.songs
-          .map((searchSong) => NowPlayingSong.fromSearchModel(searchSong))
-          .toList();
+      final nowPlayingSongs =
+          searchProvider.songs
+              .map((searchSong) => NowPlayingSong.fromSearchModel(searchSong))
+              .toList();
 
       debugPrint('🎵 Playing song ${index + 1} of ${nowPlayingSongs.length}');
       debugPrint('   Title: ${nowPlayingSongs[index].title}');
@@ -402,7 +440,6 @@ class _SongsScreenState extends State<SongsScreen> {
       );
 
       debugPrint('✅ Successfully started playback');
-
     } catch (e, stackTrace) {
       debugPrint('❌ Error playing song: $e');
       debugPrint('Stack trace: $stackTrace');

@@ -30,7 +30,10 @@ class _AllFavsongsScreenState extends State<AllFavsongsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: const SizedBox.shrink(),
+        leading:IconButton(
+          onPressed: () => Navigator.pop(context),
+    icon: const Icon(Icons.arrow_back_ios, size: 16, color: Colors.white),
+    ),
         title:  Text(
        AppLocalizations.of(context)!.favsong,
           style: TextStyle(

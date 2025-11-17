@@ -95,17 +95,17 @@ class _SettingState extends State<Setting> {
                            /* Navigator.push(context,
                                 MaterialPageRoute(builder: (context) => SelectLanguage()));*/
                             await _signOut(context);
-                            Navigator.pop(context);
-                            Navigator.pushAndRemoveUntil(
-                              context,
-                              MaterialPageRoute(builder: (_) => LanguageChooseScreen()),
-                                  (route) => false,
-                            );
+                            // Navigator.pop(context);
+                            // Navigator.pushAndRemoveUntil(
+                            //   context,
+                            //   MaterialPageRoute(builder: (_) => LanguageChooseScreen()),
+                            //       (route) => false,
+                            // );
                           },
                         ),
                         _buildInfoRow(
                           icon: Icons.lock,
-                          title: "Privacy Policy",
+                          title: AppLocalizations.of(context)!.language,
                           onTap: () {
                             Navigator.push(context,
                                 MaterialPageRoute(builder: (context) => PrivacyPolicy()));
@@ -162,7 +162,7 @@ class _SettingState extends State<Setting> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(title, style: const TextStyle(fontSize: 16, color: Colors.white)),
-        Switch(value: value, onChanged: onChanged, activeColor: AppColor.Yellow),
+        Switch(value: value, onChanged: onChanged, activeThumbColor: AppColor.Yellow),
       ],
     );
   }
@@ -185,36 +185,33 @@ class _SettingState extends State<Setting> {
 
   Future<void> _signOut(BuildContext context) async {
     try {
-      print("🔹 Starting logout...");
 
       // ✅ Stop the *same global playerService* used in main.dart
-      print("🔹 Stopping global audio player...");
       await playerService.stopAndDisposeCompletely();
-      print("✅ Audio fully stopped & disposed");
 
       // ✅ Clear SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('jwtToken');
       await prefs.remove('isLoggedIn');
-      print("✅ SharedPreferences cleared");
 
       // ✅ Sign out from Google & Firebase
       await _googleSignIn.signOut();
       await _auth.signOut();
-      print("✅ Firebase + Google signed out");
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => LanguageChooseScreen()),
+            (route) => false,
+      );
 
       // ✅ Update Auth Provider
        context.read<AuthStateProvider>().logout();
-      print("✅ Auth provider updated");
 
       // Small delay for cleanup
       await Future.delayed(const Duration(milliseconds: 300));
 
       // ✅ Close the app (also removes from recents)
-      print("🔹 Closing app...");
 
     } catch (e) {
-      print("❌ Logout error: $e");
     }
   }
 

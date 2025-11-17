@@ -45,7 +45,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get somethingWentWrong => 'حدث خطأ ما';
 
   @override
-  String get otpverification => 'تأكيد رمز OTP';
+  String get otpverification => 'تأكيد رمز';
 
   @override
   String get enterotp => 'أدخل رمز OTP';
@@ -64,6 +64,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get otpverff => 'فشل التحقق من OTP';
+
+  @override
+  String get unknownArtist => 'فنان غير معروف';
+
+  @override
+  String get unknownArtistDescription => 'Used when artist name is missing';
 
   @override
   String get home => 'الرئيسية';

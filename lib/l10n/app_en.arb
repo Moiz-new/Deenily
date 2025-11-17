@@ -21,6 +21,9 @@
   "pleaseenterotp":"Please enter the OTP",
   "otpmust4digit": "OTP must be 4 digits",
   "otpverff" :"OTP verification failed ",
+  "unknownArtist": "Unknown Artist",
+  "unknownArtistDescription": "Used when artist name is missing",
+
 
 
 
@@ -31,6 +34,7 @@
   "mixedforyou":"Newly Added",
   "allsongs":"All Songs",
   "albums": "Albums",
+  "privacyPolicy": "Privacy Policy",
 
 
   "search":"Search",

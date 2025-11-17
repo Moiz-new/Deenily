@@ -31,20 +31,32 @@ class AuthStateProvider extends ChangeNotifier {
   final NumberAuth numberAuth = NumberAuth();
 
   bool get showSplash => _showSplash;
+
   bool get languageSelected => _languageSelected;
+
   bool get isLoggedIn => _isLoggedIn;
+
   AuthMethod get authMethod => _authMethod;
+
   bool get onboardingCompleted => _onboardingCompleted;
+
   bool get loading => _loading;
+
   String get phoneNumber => _phoneNumber;
+
   String get jwtToken => _jwtToken;
+
   String get userid => _userid;
+
   bool get deletingAccount => _deletingAccount;
 
   // Profile Getters
   String get name => _name;
+
   String get email => _email;
+
   String get coverImage => _coverImage;
+
   String get phone => _phone;
 
   // Setters
@@ -173,9 +185,10 @@ class AuthStateProvider extends ChangeNotifier {
     User? user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    String? providerId = user.providerData.isNotEmpty
-        ? user.providerData.first.providerId
-        : null;
+    String? providerId =
+        user.providerData.isNotEmpty
+            ? user.providerData.first.providerId
+            : null;
 
     if (providerId == 'phone') {
       showLinkEmail = true;
@@ -184,7 +197,6 @@ class AuthStateProvider extends ChangeNotifier {
     }
     notifyListeners(); // if using Provider
   }
-
 
   @override
   void dispose() {

@@ -22,26 +22,18 @@ class SearchResultResponse {
       success: json['success'] ?? false,
       language: json['language'] ?? 'en',
       total: json['total'] ?? 0,
-      returned: json['returned'] ?? 0,
+      returned: json['returned'] ?? json['count'] ?? 0,
       limit: json['limit'] ?? 20,
-      songs: (json['songs'] as List<dynamic>?)
-          ?.map((song) => SearchSong.fromJson(song))
-          .toList() ??
-          [],
+      songs: (json['songs'] as List<dynamic>? ?? [])
+          .map((song) => SearchSong.fromJson(song))
+          .toList(),
     );
   }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'success': success,
-      'language': language,
-      'total': total,
-      'returned': returned,
-      'limit': limit,
-      'songs': songs.map((song) => song.toJson()).toList(),
-    };
-  }
 }
+
+// ======================================================
+// FIXED MODEL (IMPORTANT PART)
+// ======================================================
 
 class SearchSong {
   final String id;
@@ -52,16 +44,18 @@ class SearchSong {
   final String language;
   final List<String> instrumentalists;
   final String coverImage;
-  final String fileUrl; // This is audioUrl in API
+  final String fileUrl;
   final String lyrics;
   final List<SearchTag> tags;
   final List<dynamic> moodTags;
   final int bpm;
   final bool withMusic;
   final List<String> genderVoice;
-  final String? eraStyle;
-  final String? ageTag;
-  final dynamic audienceTag;
+
+  final EraStyle? eraStyle;       // FIXED
+  final AgeTag? ageTag;           // FIXED
+  final AudienceTag? audienceTag; // FIXED
+
   final String? duration;
   final bool? isFavorite;
 
@@ -92,70 +86,100 @@ class SearchSong {
     return SearchSong(
       id: json['_id'] ?? '',
       title: json['title'] ?? 'Unknown Title',
-      artists: (json['artists'] as List<dynamic>?)
-          ?.map((artist) => SearchArtist.fromJson(artist))
-          .toList() ??
-          [],
-      featuringArtists: (json['featuringArtists'] as List<dynamic>?)
-          ?.map((artist) => SearchArtist.fromJson(artist))
-          .toList() ??
-          [],
-      genre: (json['genre'] as List<dynamic>?)
-          ?.map((g) => g.toString())
-          .toList() ??
-          [],
+
+      artists: (json['artists'] as List<dynamic>? ?? [])
+          .map((artist) => SearchArtist.fromJson(artist))
+          .toList(),
+
+      featuringArtists: (json['featuringArtists'] as List<dynamic>? ?? [])
+          .map((artist) => SearchArtist.fromJson(artist))
+          .toList(),
+
+      genre: (json['genre'] as List<dynamic>? ?? [])
+          .map((g) => g is Map ? g['display'].toString() : g.toString())
+          .toList(),
+
       language: json['language'] ?? 'unknown',
-      instrumentalists: (json['instrumentalists'] as List<dynamic>?)
-          ?.map((i) => i.toString())
-          .toList() ??
-          [],
+
+      instrumentalists:
+      (json['instrumentalists'] as List<dynamic>? ?? []).map((i) => i.toString()).toList(),
+
       coverImage: json['coverImage'] ?? '',
-      fileUrl: json['audioUrl'] ?? '', // Map audioUrl to fileUrl
+      fileUrl: json['audioUrl'] ?? '',
+
       lyrics: json['lyrics'] ?? '',
-      tags: (json['tags'] as List<dynamic>?)
-          ?.map((tag) => SearchTag.fromJson(tag))
-          .toList() ??
-          [],
+
+      tags: (json['tags'] as List<dynamic>? ?? [])
+          .map((tag) => SearchTag.fromJson(tag))
+          .toList(),
+
       moodTags: json['moodTags'] ?? [],
       bpm: json['bpm'] ?? 0,
       withMusic: json['withMusic'] ?? false,
-      genderVoice: (json['genderVoice'] as List<dynamic>?)
-          ?.map((g) => g.toString())
-          .toList() ??
-          [],
-      eraStyle: json['eraStyle'],
-      ageTag: json['ageTag'],
-      audienceTag: json['audienceTag'],
+
+      genderVoice:
+      (json['genderVoice'] as List<dynamic>? ?? []).map((g) => g.toString()).toList(),
+
+      eraStyle: json['eraStyle'] != null ? EraStyle.fromJson(json['eraStyle']) : null,
+      ageTag: json['ageTag'] != null ? AgeTag.fromJson(json['ageTag']) : null,
+      audienceTag:
+      json['audienceTag'] != null ? AudienceTag.fromJson(json['audienceTag']) : null,
+
       duration: json['duration'],
       isFavorite: json['isFavorite'],
     );
   }
+}
 
-  Map<String, dynamic> toJson() {
-    return {
-      '_id': id,
-      'title': title,
-      'artists': artists.map((a) => a.toJson()).toList(),
-      'featuringArtists': featuringArtists.map((a) => a.toJson()).toList(),
-      'genre': genre,
-      'language': language,
-      'instrumentalists': instrumentalists,
-      'coverImage': coverImage,
-      'audioUrl': fileUrl,
-      'lyrics': lyrics,
-      'tags': tags.map((t) => t.toJson()).toList(),
-      'moodTags': moodTags,
-      'bpm': bpm,
-      'withMusic': withMusic,
-      'genderVoice': genderVoice,
-      'eraStyle': eraStyle,
-      'ageTag': ageTag,
-      'audienceTag': audienceTag,
-      'duration': duration,
-      'isFavorite': isFavorite,
-    };
+// ======================================================
+// NEW MODEL CLASSES (REQUIRED)
+// ======================================================
+
+class EraStyle {
+  final String? original;
+  final Map<String, dynamic>? translations;
+
+  EraStyle({this.original, this.translations});
+
+  factory EraStyle.fromJson(Map<String, dynamic> json) {
+    return EraStyle(
+      original: json['original'],
+      translations: json['translations'],
+    );
   }
 }
+
+class AgeTag {
+  final String? original;
+  final Map<String, dynamic>? translations;
+
+  AgeTag({this.original, this.translations});
+
+  factory AgeTag.fromJson(Map<String, dynamic> json) {
+    return AgeTag(
+      original: json['original'],
+      translations: json['translations'],
+    );
+  }
+}
+
+class AudienceTag {
+  final String? original;
+  final Map<String, dynamic>? translations;
+
+  AudienceTag({this.original, this.translations});
+
+  factory AudienceTag.fromJson(Map<String, dynamic> json) {
+    return AudienceTag(
+      original: json['original'],
+      translations: json['translations'],
+    );
+  }
+}
+
+// ======================================================
+// ARTIST MODEL
+// ======================================================
 
 class SearchArtist {
   final String id;
@@ -185,8 +209,8 @@ class SearchArtist {
       id: json['_id'] ?? '',
       artistname: json['artistname'] ?? 'Unknown Artist',
       bio: json['bio'],
-      tags: (json['tags'] as List<dynamic>?)
-          ?.map((tag) => SearchTag.fromJson(tag))
+      tags: (json['tags'] as List<dynamic>? ?? [])
+          .map((tag) => SearchTag.fromJson(tag))
           .toList(),
       profileImage: json['profileImage'],
       albums: json['albums'],
@@ -195,21 +219,11 @@ class SearchArtist {
       createdAt: json['createdAt'],
     );
   }
-
-  Map<String, dynamic> toJson() {
-    return {
-      '_id': id,
-      'artistname': artistname,
-      'bio': bio,
-      'tags': tags?.map((t) => t.toJson()).toList(),
-      'profileImage': profileImage,
-      'albums': albums,
-      'followers': followers,
-      'isVerified': isVerified,
-      'createdAt': createdAt,
-    };
-  }
 }
+
+// ======================================================
+// TAG MODEL
+// ======================================================
 
 class SearchTag {
   final String id;
@@ -225,12 +239,5 @@ class SearchTag {
       id: json['_id'] ?? '',
       display: json['display'] ?? '',
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      '_id': id,
-      'display': display,
-    };
   }
 }

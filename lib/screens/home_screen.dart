@@ -35,7 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _previousIndex = 0;
 
   final GlobalKey<_HomeContentState> _homeContentKey =
-  GlobalKey<_HomeContentState>();
+      GlobalKey<_HomeContentState>();
   final GlobalKey _searchKey = GlobalKey();
   final GlobalKey _libraryKey = GlobalKey();
   final GlobalKey _settingKey = GlobalKey();
@@ -113,14 +113,15 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: _onItemTapped,
           selectedItemColor: AppColor.text_color,
           unselectedItemColor: Colors.white,
-          items: _bottomNavItems
-              .map(
-                (item) => BottomNavigationBarItem(
-              icon: Icon(item['icon']),
-              label: '',
-            ),
-          )
-              .toList(),
+          items:
+              _bottomNavItems
+                  .map(
+                    (item) => BottomNavigationBarItem(
+                      icon: Icon(item['icon']),
+                      label: '',
+                    ),
+                  )
+                  .toList(),
         ),
       ),
     );
@@ -193,14 +194,12 @@ class _HomeContentState extends State<HomeContent>
       }
 
       await Future.wait([
-        context
-            .read<SongsStateProvider>()
-            .fetchAllSongs()
-            .timeout(Duration(seconds: 10)),
-        context
-            .read<TrendingProvider>()
-            .fetchTrendingSongs()
-            .timeout(Duration(seconds: 10)),
+        context.read<SongsStateProvider>().fetchAllSongs().timeout(
+          Duration(seconds: 10),
+        ),
+        context.read<TrendingProvider>().fetchTrendingSongs().timeout(
+          Duration(seconds: 10),
+        ),
       ]).catchError((error) {
         print('Essential data loading failed: $error');
       });
@@ -210,25 +209,24 @@ class _HomeContentState extends State<HomeContent>
             .read<HomeContentProvider>()
             .loadAllData(context)
             .timeout(Duration(seconds: 15)),
-        context
-            .read<DashboardProvider>()
-            .fetchDashboardTags()
-            .timeout(Duration(seconds: 10)),
-        context
-            .read<MixedSongProvider>()
-            .fetchMixedSongs()
-            .timeout(Duration(seconds: 10)),
-        context
-            .read<AlbumsProvider>()
-            .fetchAlbums()
-            .timeout(Duration(seconds: 10)),
+        context.read<DashboardProvider>().fetchDashboardTags().timeout(
+          Duration(seconds: 10),
+        ),
+        context.read<MixedSongProvider>().fetchMixedSongs().timeout(
+          Duration(seconds: 10),
+        ),
+        context.read<AlbumsProvider>().fetchAlbums().timeout(
+          Duration(seconds: 10),
+        ),
       ]).catchError((error) {
         print('Secondary data loading failed: $error');
       });
 
       final provider = context.read<SongsStateProvider>();
-      provider.refreshCurrentSongData().timeout(Duration(seconds: 5)).catchError(
-              (error) {
+      provider
+          .refreshCurrentSongData()
+          .timeout(Duration(seconds: 5))
+          .catchError((error) {
             print('Current song refresh failed: $error');
           });
     } catch (e) {
@@ -353,7 +351,7 @@ class _HomeContentState extends State<HomeContent>
                               }
                             },
                             child: _buildCategoryContainer(
-                              tag.tag ?? 'Unknown'
+                              tag.tag ?? 'Unknown',
                               // songCount,
                             ),
                           );
@@ -378,12 +376,13 @@ class _HomeContentState extends State<HomeContent>
                       ),
                     ),
                     IconButton(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const TopSongsScreen(),
-                        ),
-                      ),
+                      onPressed:
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const TopSongsScreen(),
+                            ),
+                          ),
                       icon: const Icon(
                         Icons.arrow_forward_ios,
                         size: 16,
@@ -418,23 +417,24 @@ class _HomeContentState extends State<HomeContent>
                     }
 
                     final displaySongs =
-                    songs.length > 6 ? songs.sublist(0, 6) : songs;
+                        songs.length > 6 ? songs.sublist(0, 6) : songs;
 
                     return GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: displaySongs.length,
                       gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        mainAxisSpacing: 20,
-                        crossAxisSpacing: 10,
-                        childAspectRatio: 0.70,
-                      ),
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 20,
+                            crossAxisSpacing: 10,
+                            childAspectRatio: 0.70,
+                          ),
                       itemBuilder: (context, index) {
                         final song = displaySongs[index];
-                        final artistNames =
-                        song.artists.map((a) => a.artistName).join(', ');
+                        final artistNames = song.artists
+                            .map((a) => a.artistName)
+                            .join(', ');
 
                         return InkWell(
                           onTap: () async {
@@ -460,11 +460,12 @@ class _HomeContentState extends State<HomeContent>
                                   width: 120,
                                   height: 120,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
-                                    color: Colors.grey,
-                                    width: 120,
-                                    height: 120,
-                                  ),
+                                  errorBuilder:
+                                      (_, __, ___) => Container(
+                                        color: Colors.grey,
+                                        width: 120,
+                                        height: 120,
+                                      ),
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -481,7 +482,10 @@ class _HomeContentState extends State<HomeContent>
                               Text(
                                 artistNames.isNotEmpty
                                     ? artistNames
-                                    : "Unknown Artist",
+                                    : AppLocalizations.of(
+                                      context,
+                                    )!.unknownArtist,
+
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -537,9 +541,10 @@ class _HomeContentState extends State<HomeContent>
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => MixedSongsScren(
-                                      playlistId: playlist.id,
-                                    ),
+                                    builder:
+                                        (_) => MixedSongsScren(
+                                          playlistId: playlist.id,
+                                        ),
                                   ),
                                 );
                               },
@@ -549,7 +554,7 @@ class _HomeContentState extends State<HomeContent>
                                   width: 150,
                                   child: Column(
                                     crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                        CrossAxisAlignment.start,
                                     children: [
                                       ClipRRect(
                                         borderRadius: BorderRadius.circular(12),
@@ -558,8 +563,9 @@ class _HomeContentState extends State<HomeContent>
                                           height: 150,
                                           width: 150,
                                           fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) =>
-                                              Container(color: Colors.grey),
+                                          errorBuilder:
+                                              (_, __, ___) =>
+                                                  Container(color: Colors.grey),
                                         ),
                                       ),
                                       const SizedBox(height: 8),
@@ -707,7 +713,7 @@ class _HomeContentState extends State<HomeContent>
 
   // ------------------ Helper Widgets ------------------
 
-  Widget _buildCategoryContainer(String label, ) => Container(
+  Widget _buildCategoryContainer(String label) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     margin: const EdgeInsets.only(right: 8),
     decoration: BoxDecoration(
@@ -728,31 +734,31 @@ class _HomeContentState extends State<HomeContent>
         ),
         // if (songCount > 0) ...[
         //   const SizedBox(width: 6),
-          // Container(
-          //   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          //   decoration: BoxDecoration(
-          //     color: Colors.white.withOpacity(0.2),
-          //     borderRadius: BorderRadius.circular(10),
-          //   ),
-          //   child: Text(
-          //     '$songCount',
-          //     style: const TextStyle(
-          //       color: Colors.white,
-          //       fontSize: 11,
-          //       fontWeight: FontWeight.bold,
-          //     ),
-          //   ),
-          // ),
+        // Container(
+        //   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        //   decoration: BoxDecoration(
+        //     color: Colors.white.withOpacity(0.2),
+        //     borderRadius: BorderRadius.circular(10),
+        //   ),
+        //   child: Text(
+        //     '$songCount',
+        //     style: const TextStyle(
+        //       color: Colors.white,
+        //       fontSize: 11,
+        //       fontWeight: FontWeight.bold,
+        //     ),
+        //   ),
+        // ),
         // ],
       ],
     ),
   );
 
   Widget _buildApiSongCard(
-      NowPlayingSong song, {
-        double imageWidth = 140,
-        double imageHeight = 140,
-      }) {
+    NowPlayingSong song, {
+    double imageWidth = 140,
+    double imageHeight = 140,
+  }) {
     return Container(
       width: imageWidth,
       child: Column(
@@ -766,12 +772,13 @@ class _HomeContentState extends State<HomeContent>
               width: imageWidth,
               height: imageHeight,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                width: imageWidth,
-                height: imageHeight,
-                color: Colors.grey,
-                child: const Icon(Icons.music_note, color: Colors.white),
-              ),
+              errorBuilder:
+                  (_, __, ___) => Container(
+                    width: imageWidth,
+                    height: imageHeight,
+                    color: Colors.grey,
+                    child: const Icon(Icons.music_note, color: Colors.white),
+                  ),
             ),
           ),
           const SizedBox(height: 8),
@@ -796,10 +803,7 @@ class _HomeContentState extends State<HomeContent>
                   song.artists.isNotEmpty ? song.artists : "Unknown Artist",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 11),
                 ),
               ],
             ),

@@ -67,6 +67,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get otpverff => 'او ٹی پی کی تصدیق ناکام ہوگئی';
 
   @override
+  String get unknownArtist => 'نامعلوم فنکار';
+
+  @override
+  String get unknownArtistDescription => 'Used when artist name is missing';
+
+  @override
   String get home => 'ہوم';
 
   @override
