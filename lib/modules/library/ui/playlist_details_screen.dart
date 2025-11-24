@@ -5,9 +5,10 @@ import 'package:deenily/provider/PlayerStateProvider.dart';
 import 'package:deenily/provider/searchprovider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../Core/Constant/app_color.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../models/songs_model.dart'; // <--- Ensure this model is the 'Song' model expected by PlayerStateProvider
+import '../../../models/songs_model.dart'; // Song model used by PlayerStateProvider
 import '../../../models/userplaylist_model.dart';
 import '../../../provider/playlist_provider.dart';
 import '../../../screens/audioplayer_screen.dart';
@@ -36,14 +37,15 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
   @override
   void initState() {
     super.initState();
-    final provider = Provider.of<SearchProvider>(context, listen: false);
-    provider.clearSearch();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _fetchSongsWithTimeout();
-    });
+    // Clear search on open
+    final searchProvider = Provider.of<SearchProvider>(context, listen: false);
+    searchProvider.clearSearch();
+
+    // Fetch playlist songs + search songs after first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadPlaylistSongs();
+      _fetchSongsWithTimeout();
     });
   }
 
@@ -51,16 +53,22 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
     final appState = context.read<AuthStateProvider>();
     final provider = context.read<PlaylistProvider>();
 
+    debugPrint("🔵 _loadPlaylistSongs called for playlistId: ${widget.playlistId}");
+
     await provider.fetchPlaylistSongs(
       playlistId: widget.playlistId,
       appState: appState,
     );
+
+    debugPrint("🟢 _loadPlaylistSongs completed. Songs count: ${provider.songs.length}");
+  }
+
+  Future<void> _onRefresh() async {
+    await _loadPlaylistSongs();
   }
 
   @override
   Widget build(BuildContext context) {
-
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -98,16 +106,16 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed:
-                        () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (context) => AddSongScreen(
-                                  playlistId: widget.playlistId,
-                                ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddSongScreen(
+                            playlistId: widget.playlistId,
                           ),
                         ),
+                      ).then((_) => _onRefresh());
+                    },
                     child: Row(
                       children: [
                         const Icon(Icons.add, color: Colors.white, size: 18),
@@ -129,135 +137,142 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
 
             // Playlist Songs
             Expanded(
-              child: Consumer<PlaylistProvider>(
-                builder: (context, provider, _) {
-                  if (provider.loading) {
-                    return const Center(child: ColorChangingLoader());
-                  }
+              child: RefreshIndicator(
+                onRefresh: _onRefresh,
+                child: Consumer<PlaylistProvider>(
+                  builder: (context, provider, _) {
+                    if (provider.loading) {
+                      return const Center(child: ColorChangingLoader());
+                    }
 
-                  final List<UserSong> songs = provider.songs;
+                    final List<UserSong> songs = provider.songs;
 
-                  if (songs.isEmpty) {
-                    return const Center(
-                      child: Text(
-                        'No songs in this playlist',
-                        style: TextStyle(color: Colors.white70),
-                      ),
-                    );
-                  }
-
-                  return ListView.builder(
-                    itemCount: songs.length,
-                    padding: const EdgeInsets.only(bottom: 80),
-                    itemBuilder: (context, index) {
-                      final song = songs[index];
-                      final isSelected = selectedSongIds.contains(song.id);
-
-                      return ListTile(
-                        leading:
-                            song.coverImage != null
-                                ? ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.network(
-                                    song.coverImage!,
-                                    width: 50,
-                                    height: 50,
-                                    fit: BoxFit.cover,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            Container(
-                                              width: 50,
-                                              height: 50,
-                                              color: Colors.grey,
-                                              child: const Icon(
-                                                Icons.music_note,
-                                                color: Colors.white,
-                                              ),
-                                            ),
-                                  ),
-                                )
-                                : const Icon(
-                                  Icons.music_note,
-                                  color: Colors.blueAccent,
-                                ),
-                        title: Text(
-                          song.title,
-                          style: const TextStyle(color: Colors.white),
+                    if (songs.isEmpty) {
+                      return const Center(
+                        child: Text(
+                          'No songs in this playlist',
+                          style: TextStyle(color: Colors.white70),
                         ),
-                        subtitle: Text(
-                          song.artists.join(", "),
-                          style: const TextStyle(color: Colors.grey),
-                        ),
-                        tileColor:
-                            isSelected ? Colors.blue.withOpacity(0.3) : null,
-                        onTap: () async {
-                          if (multiSelectMode) {
-                            setState(() {
-                              if (isSelected) {
-                                selectedSongIds.remove(song.id);
-                              } else {
-                                selectedSongIds.add(song.id);
-                              }
-                            });
-                          } else {
-                            // --- FIXED PLAYBACK LOGIC ---
-
-                            final playlistProvider =
-                                context.read<PlaylistProvider>();
-                            final playerService =
-                                context.read<PlayerStateProvider>();
-
-                            // 1. Convert the list of UserSong models to Song models
-                            final List<Song> nowPlayingSongs =
-                                playlistProvider.songs
-                                    .map(
-                                      (u) => u.toSong(),
-                                    ) // This method must be defined in UserSong
-                                    .toList();
-
-                            // 2. Set the player's queue/playlist and start at the selected index (index)
-                            // This calls the new method we added to PlayerStateProvider
-                            await playerService.setUserPlaylist(
-                              nowPlayingSongs,
-                              startIndex: index,
-                            );
-
-                            // 3. Navigate to the player screen
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const AudioPlayerScreen(),
-                              ),
-                            );
-                            // --- END FIXED PLAYBACK LOGIC ---
-                          }
-                        },
-                        onLongPress: () {
-                          setState(() {
-                            multiSelectMode = true;
-                            selectedSongIds.add(song.id);
-                          });
-                        },
-
-                        trailing:
-                            !multiSelectMode
-                                ? null
-                                : Checkbox(
-                                  value: isSelected,
-                                  onChanged: (val) {
-                                    setState(() {
-                                      if (val == true) {
-                                        selectedSongIds.add(song.id);
-                                      } else {
-                                        selectedSongIds.remove(song.id);
-                                      }
-                                    });
-                                  },
-                                ),
                       );
-                    },
-                  );
-                },
+                    }
+
+                    return ListView.builder(
+                      itemCount: songs.length,
+                      padding: const EdgeInsets.only(bottom: 80),
+                      itemBuilder: (context, index) {
+                        final song = songs[index];
+                        final isSelected = selectedSongIds.contains(song.id);
+
+                        return ListTile(
+                          leading: song.coverImage != null &&
+                              song.coverImage!.isNotEmpty
+                              ? ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.network(
+                              song.coverImage!,
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  width: 50,
+                                  height: 50,
+                                  color: Colors.grey,
+                                  child: const Icon(
+                                    Icons.music_note,
+                                    color: Colors.white,
+                                  ),
+                                );
+                              },
+                            ),
+                          )
+                              : const Icon(
+                            Icons.music_note,
+                            color: Colors.blueAccent,
+                          ),
+                          title: Text(
+                            song.title,
+                            style: const TextStyle(color: Colors.white),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            song.artists.join(", "),
+                            style: const TextStyle(color: Colors.grey),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          tileColor:
+                          isSelected ? Colors.blue.withOpacity(0.3) : null,
+                          onTap: () async {
+                            if (multiSelectMode) {
+                              setState(() {
+                                if (isSelected) {
+                                  selectedSongIds.remove(song.id);
+                                } else {
+                                  selectedSongIds.add(song.id);
+                                }
+                              });
+                            } else {
+                              try {
+                                final playlistProvider = context.read<PlaylistProvider>();
+                                final playerState = context.read<PlayerStateProvider>();
+
+                                // Convert UserSong → Song
+                                final List<Song> nowPlayingSongs =
+                                playlistProvider.songs.map((u) => u.toSong()).toList();
+
+                                // Set playlist
+                                await playerState.setUserPlaylist(
+                                  nowPlayingSongs,
+                                  startIndex: index,
+                                );
+
+                                // ONLY show mini-player
+                                await playerState.setMiniPlayerVisibility(true);
+
+                                // ❌ DO NOT NAVIGATE TO FULL PLAYER
+                                // ❌ DO NOT PUSH AudioPlayerScreen
+
+                              } catch (e) {
+                                debugPrint("Error playing song: $e");
+
+                                if (!mounted) return;
+
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Error playing song: $e'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          onLongPress: () {
+                            setState(() {
+                              multiSelectMode = true;
+                              selectedSongIds.add(song.id);
+                            });
+                          },
+                          trailing: !multiSelectMode
+                              ? null
+                              : Checkbox(
+                            value: isSelected,
+                            onChanged: (val) {
+                              setState(() {
+                                if (val == true) {
+                                  selectedSongIds.add(song.id);
+                                } else {
+                                  selectedSongIds.remove(song.id);
+                                }
+                              });
+                            },
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ),
 
@@ -296,12 +311,18 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: const MiniPlayer(),
+      // Mini player only when PlayerState says so
+      bottomNavigationBar: Consumer<PlayerStateProvider>(
+        builder: (context, playerState, _) {
+          debugPrint(
+              "MiniPlayer visibility (PlaylistDetailScreen): ${playerState.showMiniPlayer}");
+          return playerState.showMiniPlayer
+              ? const MiniPlayer()
+              : const SizedBox.shrink();
+        },
+      ),
     );
   }
-
-  // Add songs dialog
-  // 🔹 Inside _showAddSongDialog
 
   void _deleteSelectedSongs() async {
     final provider = context.read<PlaylistProvider>();
@@ -332,6 +353,8 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
       selectedSongIds.clear();
       multiSelectMode = false;
     });
+
+    _onRefresh();
   }
 
   Future<void> _fetchSongsWithTimeout() async {
@@ -345,7 +368,8 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Loading timeout. Please check your connection.'),
+                content:
+                Text('Loading timeout. Please check your connection.'),
                 duration: Duration(seconds: 2),
               ),
             );
@@ -353,8 +377,8 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
         },
       );
     } catch (e) {
+      debugPrint('Error fetching songs for searchProvider: $e');
       if (mounted) {
-        print('Error fetching songs: $e');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Failed to load songs'),

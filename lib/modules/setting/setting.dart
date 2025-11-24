@@ -4,7 +4,6 @@ import 'package:deenily/modules/setting/privacy_policy.dart';
 import 'package:deenily/modules/setting/profile/porfile_screen.dart';
 import 'package:deenily/modules/setting/terms_condtion_screen.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
-import 'package:deenily/provider/PlayerStateProvider.dart';
 import 'package:deenily/provider/delete_provider.dart';
 import 'package:deenily/screens/language_choose_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -75,11 +74,11 @@ class _SettingState extends State<Setting> {
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                     child: Column(
                       children: [
-                        _buildSwitchRow(
-                          title: AppLocalizations.of(context)!.miniplayer,
-                          value: context.watch<PlayerStateProvider>().showMiniPlayer,
-                          onChanged: (v) => context.read<PlayerStateProvider>().setMiniPlayerVisibility(v),
-                        ),
+                        // _buildSwitchRow(
+                        //   title: AppLocalizations.of(context)!.miniplayer,
+                        //   value: context.watch<PlayerStateProvider>().showMiniPlayer,
+                        //   onChanged: (v) => context.read<PlayerStateProvider>().setMiniPlayerVisibility(v),
+                        // ),
                         _buildInfoRow(
                           icon: Icons.person,
                           title: AppLocalizations.of(context)!.profile,
@@ -105,7 +104,7 @@ class _SettingState extends State<Setting> {
                         ),
                         _buildInfoRow(
                           icon: Icons.lock,
-                          title: AppLocalizations.of(context)!.language,
+                          title: AppLocalizations.of(context)!.privacyPolicy,
                           onTap: () {
                             Navigator.push(context,
                                 MaterialPageRoute(builder: (context) => PrivacyPolicy()));
@@ -261,7 +260,9 @@ class _SettingState extends State<Setting> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+                  child:  Text(
+                      AppLocalizations.of(context)!.cancel,
+                      style: TextStyle(color: Colors.grey)),
                 ),
                 TextButton(
                   onPressed: isChecked
@@ -335,7 +336,9 @@ class _SettingState extends State<Setting> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+                child:  Text(
+                    AppLocalizations.of(context)!.cancel,
+                    style: TextStyle(color: Colors.grey)),
               ),
               TextButton(
                 onPressed: isChecked

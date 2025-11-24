@@ -73,6 +73,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get unknownArtistDescription => 'Used when artist name is missing';
 
   @override
+  String get update => 'اپ ڈیٹ';
+
+  @override
+  String get editProfile => 'پروفائل میں ترمیم کریں';
+
+  @override
   String get home => 'ہوم';
 
   @override
@@ -89,6 +95,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get albums => 'البمز';
+
+  @override
+  String get privacyPolicy => 'پرائیویسی پالیسی';
 
   @override
   String get search => 'تلاش کریں';
@@ -136,6 +145,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get logout => 'لاگ آؤٹ';
 
   @override
+  String get onboard2 => 'وطن سے محبت (حب الوطنی) ایمان کا حصہ ہے۔';
+
+  @override
+  String get onboard3 =>
+      'جو لوگوں پر رحم کرتے ہیں، اُن پر سب سے زیادہ رحم کرنے والا رحم فرمائے گا۔';
+
+  @override
   String get playlistname => 'پلے لسٹ کا نام';
 
   @override
@@ -146,6 +162,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get cancel => 'منسوخ کریں';
+
+  @override
+  String get onboard1 =>
+      'جو کسی کو نیکی کی طرف رہنمائی کرتا ہے، اسے بھی اتنا ہی اجر ملے گا!';
 
   @override
   String get profile => 'پروفائل';

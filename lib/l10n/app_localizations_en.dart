@@ -72,6 +72,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unknownArtistDescription => 'Used when artist name is missing';
 
   @override
+  String get update => 'Update';
+
+  @override
+  String get editProfile => 'Edit Profile';
+
+  @override
   String get home => 'Home';
 
   @override
@@ -88,6 +94,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get albums => 'Albums';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
 
   @override
   String get search => 'Search';
@@ -135,6 +144,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Log out';
 
   @override
+  String get onboard2 =>
+      'Love for your country (patriotism) is part of your faith';
+
+  @override
+  String get onboard3 =>
+      'Those who are merciful will be shown mercy by the most merciful';
+
+  @override
   String get playlistname => 'Playlist Name';
 
   @override
@@ -145,6 +162,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get onboard1 =>
+      'Whoever guides someone to goodness will have a similar reward!';
 
   @override
   String get profile => 'Profile';

@@ -1,4 +1,5 @@
 import 'package:deenily/Core/Constant/app_color.dart';
+import 'package:deenily/l10n/app_localizations.dart';
 import 'package:deenily/provider/AuthStateProvider.dart';
 import 'package:deenily/screens/home_screen.dart';
 import 'package:flutter/material.dart';
@@ -15,20 +16,20 @@ class Onboarding extends StatefulWidget {
 class _OnboardingState extends State<Onboarding> {
   int currentIndex = 0;
 
-  final List<Map<String, String>> onBoardData = [
+  List<Map<String, String>> get onBoardData => [
     {
       "image": "assets/images/on_boarding_three.png",
-      "text":
-      "Whoever guides someone to goodness will have a similar reward!"
+      "text":                        AppLocalizations.of(context)!.onboard1,
+
     },
     {
       "image": "assets/images/on_boarding_first.png",
-      "text": "Love for your country (patriotism) is part of your faith"
+      "text":    AppLocalizations.of(context)!.onboard2,
     },
     {
       "image": "assets/images/on_boarding_four.png",
       "text":
-      "Those who are merciful will be shown mercy by the most merciful"
+      AppLocalizations.of(context)!.onboard3,
     },
   ];
 

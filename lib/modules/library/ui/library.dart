@@ -31,7 +31,7 @@ class _LibraryState extends State<Library> with AutomaticKeepAliveClientMixin {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadData();
-      didChangeDependencies();
+      // didChangeDependencies();
     });
   }
 

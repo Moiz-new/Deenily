@@ -226,6 +226,18 @@ abstract class AppLocalizations {
   /// **'Used when artist name is missing'**
   String get unknownArtistDescription;
 
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get editProfile;
+
   /// No description provided for @home.
   ///
   /// In en, this message translates to:
@@ -261,6 +273,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Albums'**
   String get albums;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
 
   /// No description provided for @search.
   ///
@@ -352,6 +370,18 @@ abstract class AppLocalizations {
   /// **'Log out'**
   String get logout;
 
+  /// No description provided for @onboard2.
+  ///
+  /// In en, this message translates to:
+  /// **'Love for your country (patriotism) is part of your faith'**
+  String get onboard2;
+
+  /// No description provided for @onboard3.
+  ///
+  /// In en, this message translates to:
+  /// **'Those who are merciful will be shown mercy by the most merciful'**
+  String get onboard3;
+
   /// No description provided for @playlistname.
   ///
   /// In en, this message translates to:
@@ -375,6 +405,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @onboard1.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever guides someone to goodness will have a similar reward!'**
+  String get onboard1;
 
   /// No description provided for @profile.
   ///

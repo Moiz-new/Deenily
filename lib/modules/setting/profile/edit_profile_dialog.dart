@@ -56,8 +56,8 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Edit Profile',
+                 Text(
+                  AppLocalizations.of(context)!.editProfile,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 18,
@@ -153,7 +153,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                         }
                       },
                       child: Text(
-                        _loading ? 'Saving...' : 'Update',
+                        AppLocalizations.of(context)!.update,
                         style: const TextStyle(color: Colors.white70),
                       ),
                     ),

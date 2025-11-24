@@ -18,10 +18,30 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   late AudioPlayerController _controller;
   bool _isInitialized = false;
 
+
+  String _formatDuration(Duration d) {
+    if (d.inMilliseconds < 0) d = Duration.zero;
+
+    final hours = d.inHours;
+    final minutes = d.inMinutes.remainder(60);
+    final seconds = d.inSeconds.remainder(60);
+
+    final minutesStr = minutes.toString().padLeft(2, '0');
+    final secondsStr = seconds.toString().padLeft(2, '0');
+
+    if (hours > 0) {
+      // 1:15:30
+      return '$hours:$minutesStr:$secondsStr';
+    } else {
+      // 15:30
+      return '$minutesStr:$secondsStr';
+    }
+  }
+
+
   @override
   void initState() {
     super.initState();
-    // Defer initialization to prevent blocking the main thread
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initializeController();
     });
@@ -117,7 +137,10 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                 const SizedBox(height: 10),
                 _buildProgressBar(),
                 const SizedBox(height: 10),
+
+                // ⭐ FIXED HERE
                 _buildPlaybackControls(hasNextSong),
+
                 const SizedBox(height: 20),
               ],
             ),
@@ -199,64 +222,74 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   }
 
   Widget _buildProgressBar() {
-    return StreamBuilder<Duration>(
-      stream: _controller.playerService.positionStream,
-      builder: (context, snapshot) {
-        final position = snapshot.data ?? Duration.zero;
-        final duration =
-            _controller.playerService.audioPlayer.duration ?? Duration.zero;
+    return StreamBuilder<Duration?>(
+      stream: _controller.playerService.durationStream,
+      builder: (context, durationSnap) {
+        final duration = durationSnap.data ?? Duration.zero;
 
-        return Column(
-          children: [
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 3.0,
-                thumbShape: const RoundSliderThumbShape(
-                  enabledThumbRadius: 6.0,
-                ),
-                overlayShape: const RoundSliderOverlayShape(
-                  overlayRadius: 12.0,
-                ),
-              ),
-              child: Slider(
-                value: position.inSeconds.toDouble().clamp(
-                  0.0,
-                  duration.inSeconds > 0 ? duration.inSeconds.toDouble() : 1.0,
-                ),
-                min: 0,
-                max: duration.inSeconds > 0 ? duration.inSeconds.toDouble() : 1,
-                onChanged: (value) {
-                  _controller.playerService.audioPlayer.seek(
-                    Duration(seconds: value.toInt()),
-                  );
-                },
-                activeColor: Colors.white,
-                inactiveColor: Colors.white38,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    _controller.formatDuration(position),
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+        return StreamBuilder<Duration>(
+          stream: _controller.playerService.positionStream,
+          builder: (context, positionSnap) {
+            final position = positionSnap.data ?? Duration.zero;
+
+            final maxSeconds =
+            duration.inSeconds > 0 ? duration.inSeconds.toDouble() : 1.0;
+            final currentSeconds =
+            position.inSeconds.clamp(0, maxSeconds.toInt()).toDouble();
+
+            return Column(
+              children: [
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 3.0,
+                    thumbShape:
+                    const RoundSliderThumbShape(enabledThumbRadius: 6.0),
+                    overlayShape:
+                    const RoundSliderOverlayShape(overlayRadius: 12.0),
                   ),
-                  Text(
-                    _controller.formatDuration(duration),
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                  child: Slider(
+                    value: currentSeconds,
+                    min: 0,
+                    max: maxSeconds,
+                    onChanged: (value) {
+                      _controller.playerService.audioPlayer.seek(
+                        Duration(seconds: value.toInt()),
+                      );
+                    },
+                    activeColor: Colors.white,
+                    inactiveColor: Colors.white38,
                   ),
-                ],
-              ),
-            ),
-          ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _formatDuration(position),
+                        style:
+                        const TextStyle(color: Colors.white, fontSize: 14),
+                      ),
+                      Text(
+                        _formatDuration(duration),
+                        style:
+                        const TextStyle(color: Colors.white, fontSize: 14),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );
   }
 
+  // ⭐ FULLY FIXED PLAYBACK CONTROLS
   Widget _buildPlaybackControls(bool hasNextSong) {
+    final isFirstSong = _controller.currentIndex == 0;
+
     return StreamBuilder<PlayerState>(
       stream: _controller.playerService.playerStateStream,
       builder: (context, snapshot) {
@@ -265,7 +298,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Shuffle
+            /// SHUFFLE
             _ControlButton(
               icon: Icons.shuffle,
               size: 30,
@@ -273,19 +306,20 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
               onPressed: _controller.toggleShuffle,
             ),
 
-            // Previous
-            _ControlButton(
+            /// ⭐ PREVIOUS BUTTON HIDDEN WHEN FIRST SONG
+            isFirstSong
+                ? const SizedBox(width: 40)
+                : _ControlButton(
               icon: Icons.skip_previous,
               size: 40,
               color: Colors.white,
-              onPressed:
-                  !_controller.isProcessingAd
-                      ? _controller.handlePreviousClick
-                      : null,
+              onPressed: !_controller.isProcessingAd
+                  ? _controller.handlePreviousClick
+                  : null,
               isLoading: _controller.isProcessingAd,
             ),
 
-            // Play/Pause
+            /// PLAY / PAUSE
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
               decoration: const BoxDecoration(
@@ -302,30 +336,26 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
               ),
             ),
 
-            // Next
+            /// NEXT BUTTON
             _ControlButton(
               icon: Icons.skip_next,
-
               size: 40,
               color: hasNextSong ? Colors.white : Colors.white38,
-              onPressed:
-                  (hasNextSong && !_controller.isProcessingAd)
-                      ? _controller.handleNextClick
-                      : null,
+              onPressed: (hasNextSong && !_controller.isProcessingAd)
+                  ? _controller.handleNextClick
+                  : null,
               isLoading: _controller.isProcessingAd,
             ),
 
-            // Loop
+            /// LOOP
             _ControlButton(
-              icon:
-                  _controller.loopMode == LoopMode.one
-                      ? Icons.repeat_one
-                      : Icons.repeat,
+              icon: _controller.loopMode == LoopMode.one
+                  ? Icons.repeat_one
+                  : Icons.repeat,
               size: 30,
-              color:
-                  _controller.loopMode == LoopMode.off
-                      ? Colors.white
-                      : Colors.blue,
+              color: _controller.loopMode == LoopMode.off
+                  ? Colors.white
+                  : Colors.blue,
               onPressed: _controller.cycleLoopMode,
             ),
           ],
@@ -343,7 +373,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   }
 }
 
-// Separate widget for album art to optimize image loading
+// Album Art Image Widget
 class _AlbumArtImage extends StatelessWidget {
   final String imageUrl;
 
@@ -356,7 +386,6 @@ class _AlbumArtImage extends StatelessWidget {
       fit: BoxFit.cover,
       width: double.infinity,
       cacheWidth: 800,
-      // Reduce memory usage
       cacheHeight: 800,
       errorBuilder: (context, error, stackTrace) {
         return Container(
@@ -368,11 +397,10 @@ class _AlbumArtImage extends StatelessWidget {
         if (loadingProgress == null) return child;
         return Center(
           child: CircularProgressIndicator(
-            value:
-                loadingProgress.expectedTotalBytes != null
-                    ? loadingProgress.cumulativeBytesLoaded /
-                        loadingProgress.expectedTotalBytes!
-                    : null,
+            value: loadingProgress.expectedTotalBytes != null
+                ? loadingProgress.cumulativeBytesLoaded /
+                loadingProgress.expectedTotalBytes!
+                : null,
             color: Colors.white,
           ),
         );
@@ -381,7 +409,6 @@ class _AlbumArtImage extends StatelessWidget {
   }
 }
 
-// Separate widget for control buttons to optimize rebuilds
 class _ControlButton extends StatelessWidget {
   final IconData icon;
   final double size;
@@ -400,17 +427,16 @@ class _ControlButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      icon:
-          isLoading
-              ? SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(color),
-                ),
-              )
-              : Icon(icon, size: size),
+      icon: isLoading
+          ? SizedBox(
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          valueColor: AlwaysStoppedAnimation<Color>(color),
+        ),
+      )
+          : Icon(icon, size: size),
       color: color,
       onPressed: onPressed,
     );

@@ -83,6 +83,8 @@ class PlayerStateProvider extends ChangeNotifier {
   PlayerStateProvider() {
     _setupPlayerAdCallback();
     _loadMiniPlayerFromPrefs();
+    _playerServicee.init(); // ⭐ MUST ADD THIS ⭐
+
   }
 
   void _setupPlayerAdCallback() {
@@ -151,10 +153,12 @@ class PlayerStateProvider extends ChangeNotifier {
   // Replace ALL playlist setter methods in PlayerStateProvider.dart with these:
 
   Future<void> setAllSongsPlaylist(
-    List<dynamic> songs, {
-    int startIndex = 0,
-  }) async {
+      List<dynamic> songs,
+      {int startIndex = 0}
+      ) async {
     if (songs.isEmpty) return;
+
+    await _playerServicee.init();     // ⭐ REQUIRED ⭐
 
     if (songs.first is NowPlayingSong) {
       _allSongsPlaylist = List<NowPlayingSong>.from(songs);
@@ -164,30 +168,27 @@ class PlayerStateProvider extends ChangeNotifier {
     }
 
     _currentSource = PlaylistSource.allSongs;
-    await _playerServicee.setPlaylist(
-      _allSongsPlaylist,
-      startIndex: startIndex,
-    );
-    await _playerServicee.resume(); // Auto-play using existing resume method
+    await _playerServicee.setPlaylist(_allSongsPlaylist, startIndex: startIndex);
+    await _playerServicee.resume();
     notifyListeners();
   }
 
-  Future<void> setAlbumPlaylist(
-    List<albumModel.Song> songs, {
-    int startIndex = 0,
-  }) async {
+
+  Future<void> setAlbumPlaylist(List<albumModel.Song> songs,
+      {int startIndex = 0}) async {
+
     if (songs.isEmpty) return;
+    await _playerServicee.init();    // ⭐ REQUIRED ⭐
 
     _albumSongsPlaylist =
         songs.map((s) => NowPlayingSong.fromAlbumModel(s)).toList();
+
     _currentSource = PlaylistSource.album;
-    await _playerServicee.setPlaylist(
-      _albumSongsPlaylist,
-      startIndex: startIndex,
-    );
-    await _playerServicee.resume(); // Auto-play
+    await _playerServicee.setPlaylist(_albumSongsPlaylist, startIndex: startIndex);
+    await _playerServicee.resume();
     notifyListeners();
   }
+
 
   Future<void> setArtistPlaylist(
     List<artistModel.Song> songs, {
@@ -262,6 +263,7 @@ class PlayerStateProvider extends ChangeNotifier {
     int startIndex = 0,
   }) async {
     if (songs.isEmpty) return;
+    await _playerServicee.init();
 
     _trendingSongsPlaylist =
         songs.map((s) => NowPlayingSong.fromTrendingModel(s)).toList();
@@ -334,20 +336,18 @@ class PlayerStateProvider extends ChangeNotifier {
   }
 
 
-  Future<void> setUserPlaylist(
-      List<Song> songs, { // Assuming UserSong.toSong() returns a Song model
-        int startIndex = 0,
-      }) async {
+  Future<void> setUserPlaylist(List<Song> songs, {int startIndex = 0}) async {
     if (songs.isEmpty) return;
 
+    await _playerServicee.init();   // ⭐ REQUIRED ⭐
+
     _userPlaylistSongs =
-        songs.map((s) => NowPlayingSong.fromAny(s)).toList(); // Using a versatile constructor
+        songs.map((s) => NowPlayingSong.fromAny(s)).toList();
+
     _currentSource = PlaylistSource.userPlaylist;
-    await _playerServicee.setPlaylist(
-      _userPlaylistSongs,
-      startIndex: startIndex,
-    );
-    await _playerServicee.resume(); // Auto-play
+    await _playerServicee.setPlaylist(_userPlaylistSongs, startIndex: startIndex);
+    await _playerServicee.resume();
     notifyListeners();
   }
+
 }

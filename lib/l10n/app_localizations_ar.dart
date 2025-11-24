@@ -63,13 +63,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get otpmust4digit => 'OTP must be 4 digits';
 
   @override
-  String get otpverff => 'فشل التحقق من OTP';
+  String get otpverff => 'فشل التحقق من ';
 
   @override
   String get unknownArtist => 'فنان غير معروف';
 
   @override
   String get unknownArtistDescription => 'Used when artist name is missing';
+
+  @override
+  String get update => 'تحديث';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
 
   @override
   String get home => 'الرئيسية';
@@ -88,6 +94,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get albums => 'ألبومات';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
 
   @override
   String get search => 'بحث';
@@ -135,6 +144,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
+  String get onboard2 => 'حب الوطن (الوطنية) من الإيمان.';
+
+  @override
+  String get onboard3 => 'الراحمون يرحمهم الرحمن.';
+
+  @override
   String get playlistname => 'اسم قائمة التشغيل';
 
   @override
@@ -145,6 +160,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cancel => 'إلغاء';
+
+  @override
+  String get onboard1 => 'مَن دلَّ على خيرٍ فله مثلُ أجرِ فاعلِه!';
 
   @override
   String get profile => 'الملف الشخصي';
