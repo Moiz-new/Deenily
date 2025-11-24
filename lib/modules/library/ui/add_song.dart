@@ -21,9 +21,29 @@ class _AddSongScreenState extends State<AddSongScreen> {
   @override
   void initState() {
     super.initState();
+
+    // Load all songs + playlist songs
     Future.microtask(() async {
-      final searchProvider = Provider.of<SearchProvider>(context, listen: false);
-      await searchProvider.fetchSongs(); // load all songs
+      final searchProvider =
+      Provider.of<SearchProvider>(context, listen: false);
+      await searchProvider.fetchSongs(); // Load all songs
+
+      // ⭐ Load existing playlist songs
+      final playlistProvider =
+      Provider.of<PlaylistProvider>(context, listen: false);
+      final appState =
+      Provider.of<AuthStateProvider>(context, listen: false);
+
+      await playlistProvider.fetchPlaylistSongs(
+        playlistId: widget.playlistId,
+        appState: appState,
+      );
+
+      // ⭐ Mark already-added songs
+      selectedSongIds =
+          playlistProvider.songs.map((song) => song.id).toList();
+
+      setState(() {});
     });
   }
 
@@ -34,14 +54,15 @@ class _AddSongScreenState extends State<AddSongScreen> {
       appBar: AppBar(
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios, size: 16, color: Colors.white),
+          icon:
+          const Icon(Icons.arrow_back_ios, size: 16, color: Colors.white),
         ),
         centerTitle: true,
         elevation: 0,
         backgroundColor: AppColor.backgound_u,
-        title: Text(
+        title: const Text(
           "Add Song",
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -49,12 +70,7 @@ class _AddSongScreenState extends State<AddSongScreen> {
         ),
       ),
 
-
-      // ------------------------------------------------------
-      //                BODY CONTENT (NOT DIALOG)
-      // ------------------------------------------------------
       body: Container(
-
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -90,9 +106,8 @@ class _AddSongScreenState extends State<AddSongScreen> {
                         ),
                         onChanged: (query) async {
                           final provider = Provider.of<SearchProvider>(
-                            context,
-                            listen: false,
-                          );
+                              context,
+                              listen: false);
 
                           if (query.isEmpty || query.length < 3) {
                             await provider.fetchSongs();
@@ -107,14 +122,14 @@ class _AddSongScreenState extends State<AddSongScreen> {
                       GestureDetector(
                         onTap: () async {
                           searchController.clear();
-                          final provider = Provider.of<SearchProvider>(
-                            context,
-                            listen: false,
-                          );
+                          final provider =
+                          Provider.of<SearchProvider>(context,
+                              listen: false);
                           await provider.fetchSongs();
                           setState(() {});
                         },
-                        child: const Icon(Icons.clear, color: Colors.white54),
+                        child:
+                        const Icon(Icons.clear, color: Colors.white54),
                       ),
                   ],
                 ),
@@ -127,8 +142,8 @@ class _AddSongScreenState extends State<AddSongScreen> {
                 builder: (context, searchProvider, _) {
                   if (searchProvider.isLoading) {
                     return const Center(
-                      child: CircularProgressIndicator(color: Colors.white),
-                    );
+                        child:
+                        CircularProgressIndicator(color: Colors.white));
                   }
 
                   final songs = searchProvider.songs;
@@ -156,8 +171,12 @@ class _AddSongScreenState extends State<AddSongScreen> {
                       padding: const EdgeInsets.only(bottom: 100),
                       itemBuilder: (context, index) {
                         final song = songs[index];
-                        final artistNames =
-                        song.artists.map((a) => a.artistname).join(', ');
+                        final artistNames = song.artists
+                            .map((a) => a.artistname)
+                            .join(', ');
+
+                        final bool alreadyAdded =
+                        selectedSongIds.contains(song.id);
 
                         return Container(
                           margin: const EdgeInsets.symmetric(
@@ -167,7 +186,7 @@ class _AddSongScreenState extends State<AddSongScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: CheckboxListTile(
-                            value: selectedSongIds.contains(song.id),
+                            value: alreadyAdded,
                             onChanged: (bool? value) {
                               setState(() {
                                 if (value == true) {
@@ -179,7 +198,8 @@ class _AddSongScreenState extends State<AddSongScreen> {
                             },
                             activeColor: Colors.white,
                             checkColor: Colors.black,
-                            controlAffinity: ListTileControlAffinity.leading,
+                            controlAffinity:
+                            ListTileControlAffinity.leading,
                             title: Text(
                               song.title,
                               maxLines: 1,
@@ -208,7 +228,7 @@ class _AddSongScreenState extends State<AddSongScreen> {
         ),
       ),
 
-      // BOTTOM ADD BUTTON -------------------------------------------
+      // ADD BUTTON ----------------------------------------------------
       bottomNavigationBar: Container(
         padding: const EdgeInsets.all(12),
         color: Colors.black,
@@ -224,22 +244,23 @@ class _AddSongScreenState extends State<AddSongScreen> {
           onPressed: selectedSongIds.isEmpty
               ? null
               : () async {
-            final playlistProvider =
-            Provider.of<PlaylistProvider>(context, listen: false);
-            final appState = Provider.of<AuthStateProvider>(context, listen: false);
+            final playlistProvider = Provider.of<PlaylistProvider>(
+                context,
+                listen: false);
+            final appState =
+            Provider.of<AuthStateProvider>(context,
+                listen: false);
 
-
-            final success = await playlistProvider.addSongsToPlaylist(
+            final success =
+            await playlistProvider.addSongsToPlaylist(
               playlistId: widget.playlistId,
-
               songIds: selectedSongIds,
-              appState:appState,
+              appState: appState,
             );
 
             if (!mounted) return;
 
             if (success) {
-              await  _loadPlaylistSongs();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                     content: Text("Songs added successfully")),
@@ -247,26 +268,18 @@ class _AddSongScreenState extends State<AddSongScreen> {
               Navigator.pop(context);
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Failed to add songs")),
+                const SnackBar(
+                    content: Text("Failed to add songs")),
               );
             }
           },
           child: Text(
             "Add (${selectedSongIds.length})",
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+                fontSize: 18, fontWeight: FontWeight.bold),
           ),
         ),
       ),
-    );
-  }
-
-  Future<void> _loadPlaylistSongs() async {
-    final appState = context.read<AuthStateProvider>();
-    final provider = context.read<PlaylistProvider>();
-
-    await provider.fetchPlaylistSongs(
-      playlistId: widget.playlistId,
-      appState: appState,
     );
   }
 }
