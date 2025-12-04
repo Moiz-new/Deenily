@@ -1,5 +1,5 @@
-import java.util.Properties
 import java.io.FileInputStream
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -34,6 +34,7 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        multiDexEnabled = true
     }
 
     signingConfigs {
@@ -48,12 +49,9 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
-            // 🚀 Enable code shrinking (R8)
-            isMinifyEnabled = true
-            // 🧹 Enable resource shrinking (removes unused drawables, strings, etc.)
-            isShrinkResources = true
+            isMinifyEnabled = true        // R8 shrink code
+            isShrinkResources = true      // Remove unused resources
 
-            // 📝 Recommended: Use the optimized ProGuard file
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -64,4 +62,12 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // ⭐ Required for OTP SMS Auto Read (Fixes the crash)
+    implementation("com.google.android.gms:play-services-auth-api-phone:18.0.1")
+
+    // ⭐ Needed because multiDexEnabled = true
+    implementation("androidx.multidex:multidex:2.0.1")
 }

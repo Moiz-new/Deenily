@@ -26,25 +26,18 @@ class _SongsScreenState extends State<SongsScreen> {
   void initState() {
     super.initState();
 
-    // Fetch songs on init
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(milliseconds: 200), () {
-        if (mounted) {
-          _fetchSongsWithTimeout();
-        }
+        if (mounted) _fetchSongsWithTimeout();
       });
     });
 
-    // Auto focus search bar
     if (widget.autoFocus) {
       Future.delayed(const Duration(milliseconds: 500), () {
-        if (mounted) {
-          FocusScope.of(context).requestFocus(_focusNode);
-        }
+        if (mounted) FocusScope.of(context).requestFocus(_focusNode);
       });
     }
 
-    // Add listener for search
     _searchController.addListener(_onSearchChanged);
   }
 
@@ -58,13 +51,9 @@ class _SongsScreenState extends State<SongsScreen> {
 
   void _onSearchChanged() {
     if (mounted) {
-      setState(() {}); // Update UI for clear button visibility
-
+      setState(() {});
       final query = _searchController.text.trim();
-      final provider = Provider.of<SearchProvider>(context, listen: false);
-
-      // Provider handles debouncing internally
-      provider.searchAllFields(query);
+      Provider.of<SearchProvider>(context, listen: false).searchAllFields(query);
     }
   }
 
@@ -176,34 +165,22 @@ class _SongsScreenState extends State<SongsScreen> {
                         GestureDetector(
                           onTap: () {
                             _searchController.clear();
-                            final provider = Provider.of<SearchProvider>(
-                              context,
-                              listen: false,
-                            );
-                            provider.clearSearch();
+                            Provider.of<SearchProvider>(context, listen: false)
+                                .clearSearch();
                           },
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            child: const Icon(
-                              Icons.clear,
-                              color: Colors.white54,
-                              size: 20,
-                            ),
-                          ),
+                          child: const Icon(Icons.clear,
+                              color: Colors.white54, size: 20),
                         ),
                     ],
                   ),
                 ),
               ),
 
-              // Search hint for minimum 3 characters
               if (_searchController.text.isNotEmpty &&
                   _searchController.text.length < 3)
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 15,
-                    vertical: 5,
-                  ),
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                   child: Row(
                     children: const [
                       Icon(Icons.info_outline, color: Colors.white54, size: 16),
@@ -215,6 +192,7 @@ class _SongsScreenState extends State<SongsScreen> {
                     ],
                   ),
                 ),
+
               Expanded(
                 child: provider.isLoading
                     ? const Center(
@@ -224,180 +202,13 @@ class _SongsScreenState extends State<SongsScreen> {
                   ),
                 )
                     : _searchController.text.isEmpty
-                // ---------------------------------------------------------------
-                // BEFORE USER TYPES ANYTHING
-                // ---------------------------------------------------------------
-                    ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.search, size: 70, color: Colors.white30),
-                      SizedBox(height: 16),
-                      Text(
-                        "Please search a song",
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        "Start typing to search",
-                        style: TextStyle(
-                          color: Colors.white54,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-
+                    ? _emptySearchUI()
                     : _searchController.text.length < 3
-                // ---------------------------------------------------------------
-                // LESS THAN 3 CHARACTERS TYPED
-                // ---------------------------------------------------------------
-                    ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.info_outline, size: 60, color: Colors.white30),
-                      SizedBox(height: 16),
-                      Text(
-                        "Type at least 3 characters",
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-
+                    ? _minCharUI()
                     : provider.songs.isEmpty
-                // ---------------------------------------------------------------
-                // USER SEARCHED (>=3 chars) BUT NO RESULTS FOUND
-                // ---------------------------------------------------------------
-                    ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.search_off,
-                          size: 70, color: Colors.white30),
-                      SizedBox(height: 16),
-                      Text(
-                        "No songs found",
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-
-                // ---------------------------------------------------------------
-                // RESULTS AVAILABLE
-                // ---------------------------------------------------------------
-                    : RefreshIndicator(
-                  onRefresh: _fetchSongsWithTimeout,
-                  color: Colors.white,
-                  backgroundColor: AppColor.backgound_u,
-                  child: ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: provider.songs.length,
-                    padding: const EdgeInsets.only(bottom: 80),
-                    itemBuilder: (context, index) {
-                      final song = provider.songs[index];
-                      final artistNames = song.artists
-                          .map((a) => a.artistname)
-                          .where((name) => name.isNotEmpty)
-                          .join(', ');
-
-                      return Container(
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColor.grey_button.withOpacity(0.3),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: ListTile(
-                          onTap: () => _playSong(context, index),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: CachedNetworkImage(
-                              imageUrl: song.coverImage,
-                              height: 50,
-                              width: 50,
-                              fit: BoxFit.cover,
-                              placeholder: (context, url) => Container(
-                                height: 50,
-                                width: 50,
-                                color: Colors.grey[800],
-                                child: const Center(
-                                  child: SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white54,
-                                      strokeWidth: 2,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              errorWidget: (context, url, error) {
-                                return Container(
-                                  height: 50,
-                                  width: 50,
-                                  color: Colors.grey[800],
-                                  child: const Icon(
-                                    Icons.music_note,
-                                    color: Colors.white54,
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                          title: Text(
-                            song.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                          ),
-                          subtitle: Text(
-                            artistNames.isNotEmpty
-                                ? artistNames
-                                : 'Unknown Artist',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
-                          ),
-                          trailing: const Icon(
-                            Icons.play_circle_outline,
-                            color: Colors.white70,
-                            size: 28,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              )
+                    ? _noResultsUI()
+                    : _songList(provider),
+              ),
             ],
           ),
         ),
@@ -406,58 +217,154 @@ class _SongsScreenState extends State<SongsScreen> {
     );
   }
 
+  Widget _emptySearchUI() {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.search, size: 70, color: Colors.white30),
+          SizedBox(height: 16),
+          Text(
+            "Please search a song",
+            style: TextStyle(color: Colors.white70, fontSize: 16),
+          ),
+          SizedBox(height: 8),
+          Text(
+            "Start typing to search",
+            style: TextStyle(color: Colors.white54, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _minCharUI() {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.info_outline, size: 60, color: Colors.white30),
+          SizedBox(height: 16),
+          Text(
+            "Type at least 3 characters",
+            style: TextStyle(color: Colors.white70, fontSize: 16),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _noResultsUI() {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.search_off, size: 70, color: Colors.white30),
+          SizedBox(height: 16),
+          Text(
+            "No songs found",
+            style: TextStyle(color: Colors.white70, fontSize: 16),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _songList(SearchProvider provider) {
+    return RefreshIndicator(
+      onRefresh: _fetchSongsWithTimeout,
+      color: Colors.white,
+      backgroundColor: AppColor.backgound_u,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: provider.songs.length,
+        padding: const EdgeInsets.only(bottom: 80),
+        itemBuilder: (context, index) {
+          final song = provider.songs[index];
+          final artistNames = song.artists
+              .map((a) => a.artistname)
+              .where((name) => name.isNotEmpty)
+              .join(', ');
+
+          final player = Provider.of<PlayerStateProvider>(context);
+          final isPlayingSong = player.currentPlayingIndex == index;
+
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColor.grey_button.withOpacity(0.3),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: ListTile(
+              onTap: () => _playSong(context, index),
+              contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: CachedNetworkImage(
+                  imageUrl: song.coverImage,
+                  height: 50,
+                  width: 50,
+                  fit: BoxFit.cover,
+                ),
+              ),
+
+              title: Text(
+                song.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15),
+              ),
+
+              subtitle: Text(
+                artistNames.isNotEmpty ? artistNames : 'Unknown Artist',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+
+              trailing: Icon(
+                isPlayingSong
+                    ? Icons.pause_circle_filled
+                    : Icons.play_circle_outline,
+                color: isPlayingSong ? Colors.greenAccent : Colors.white70,
+                size: 32,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Future<void> _playSong(BuildContext context, int index) async {
     try {
-      final searchProvider = Provider.of<SearchProvider>(
-        context,
-        listen: false,
-      );
-      final playerProvider = Provider.of<PlayerStateProvider>(
-        context,
-        listen: false,
-      );
+      // ✅ Hide keyboard when song is selected
+      FocusScope.of(context).unfocus();
 
-      // Validate that we have songs
+      final searchProvider =
+      Provider.of<SearchProvider>(context, listen: false);
+      final playerProvider =
+      Provider.of<PlayerStateProvider>(context, listen: false);
+
       if (searchProvider.songs.isEmpty) {
         throw Exception('No songs available to play');
       }
 
-      // Convert SearchresultModel objects to NowPlayingSong using factory method
-      final nowPlayingSongs =
-          searchProvider.songs
-              .map((searchSong) => NowPlayingSong.fromSearchModel(searchSong))
-              .toList();
+      final nowPlayingSongs = searchProvider.songs
+          .map((searchSong) => NowPlayingSong.fromSearchModel(searchSong))
+          .toList();
 
-      debugPrint('🎵 Playing song ${index + 1} of ${nowPlayingSongs.length}');
-      debugPrint('   Title: ${nowPlayingSongs[index].title}');
-      debugPrint('   Artists: ${nowPlayingSongs[index].artists}');
-      debugPrint('   Audio URL: ${nowPlayingSongs[index].audioUrl}');
-
-      // Set playlist and play
       await playerProvider.setAllSongsPlaylist(
         nowPlayingSongs,
         startIndex: index,
       );
-
-      debugPrint('✅ Successfully started playback');
-    } catch (e, stackTrace) {
+    } catch (e) {
       debugPrint('❌ Error playing song: $e');
-      debugPrint('Stack trace: $stackTrace');
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to play song: ${e.toString()}'),
-            duration: const Duration(seconds: 3),
-            backgroundColor: Colors.red,
-            action: SnackBarAction(
-              label: 'Dismiss',
-              textColor: Colors.white,
-              onPressed: () {},
-            ),
-          ),
-        );
-      }
     }
   }
 }

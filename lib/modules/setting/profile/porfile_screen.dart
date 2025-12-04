@@ -32,7 +32,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final TextEditingController _nameController = TextEditingController();
 
   bool get isEmailLinked => email.isNotEmpty;
-
   bool get isPhoneLinked => phone.isNotEmpty;
 
   Future<void> _checkLoginProvider() async {
@@ -41,26 +40,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (user == null) return;
 
-    // Detect provider login correctly
     if (user.providerData.isNotEmpty) {
       for (var provider in user.providerData) {
-        debugPrint("🔍 Provider ID: ${provider.providerId}");
+        if (provider.providerId == 'google.com') {
+          // 🟢 FIX — Firebase Google displayName
+          if (provider.displayName != null) {
+            name = provider.displayName!;
+          }
+          if (provider.photoURL != null) {
+            coverImage = provider.photoURL!;
+          }
+        }
 
-        if (provider.providerId == 'password' ||
-            provider.providerId == 'google.com') {
-          // Email login
-          setState(() {
-            if (user.email != null && user.email!.isNotEmpty) {
-              email = user.email!;
-            }
-          });
-        } else if (provider.providerId == 'phone') {
-          // Phone login
-          setState(() {
-            if (user.phoneNumber != null && user.phoneNumber!.isNotEmpty) {
-              phone = user.phoneNumber!;
-            }
-          });
+        if (provider.providerId == 'password' || provider.providerId == 'google.com') {
+          if (user.email != null) email = user.email!;
+        }
+
+        if (provider.providerId == 'phone') {
+          if (user.phoneNumber != null) phone = user.phoneNumber!;
         }
       }
     }
@@ -122,205 +119,201 @@ class _ProfileScreenState extends State<ProfileScreen> {
           loading
               ? const Center(child: ColorChangingLoader())
               : SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Stack(
                   children: [
-                    Stack(
-                      children: [
-                        CircleAvatar(
-                          radius: 60,
-                          backgroundColor: AppColor.text_color,
-                          child:
-                              coverImage.isNotEmpty
-                                  ? ClipOval(
-                                    child: CachedNetworkImage(
-                                      imageUrl: coverImage,
-                                      width: 120,
-                                      height: 120,
-                                      fit: BoxFit.cover,
-                                      placeholder:
-                                          (context, url) => const Center(
-                                            child: CircularProgressIndicator(
-                                              color: Colors.white,
-                                              strokeWidth: 2,
-                                            ),
-                                          ),
-                                      errorWidget: (context, url, error) {
-                                        return Text(
-                                          name.isNotEmpty
-                                              ? name[0].toUpperCase()
-                                              : "U",
-                                          style: const TextStyle(
-                                            fontSize: 70,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white,
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  )
-                                  : Text(
-                                    name.isNotEmpty
-                                        ? name[0].toUpperCase()
-                                        : "U",
-                                    style: const TextStyle(
-                                      fontSize: 70,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 4,
-                          child: GestureDetector(
-                            onTap: () async {
-                              await showDialog(
-                                context: context,
-                                builder:
-                                    (_) => EditProfileDialog(
-                                      currentName: name,
-                                      coverImage: coverImage,
-                                    ),
-                              );
-
-                              // 🔥 Refresh profile after update
-                              await _fetchProfile();
-                            },
-
-                            child: CircleAvatar(
-                              radius: 18,
-                              backgroundColor: Colors.white,
-                              child: Icon(
-                                Icons.edit,
-                                color: AppColor.backgound_u,
-                                size: 20,
-                              ),
+                    CircleAvatar(
+                      radius: 60,
+                      backgroundColor: AppColor.text_color,
+                      child: coverImage.isNotEmpty
+                          ? ClipOval(
+                        child: CachedNetworkImage(
+                          imageUrl: coverImage,
+                          width: 120,
+                          height: 120,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) =>
+                          const Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
                             ),
                           ),
+                          errorWidget: (context, url, error) {
+                            return Text(
+                              name.isNotEmpty
+                                  ? name[0].toUpperCase()
+                                  : "U",
+                              style: const TextStyle(
+                                fontSize: 70,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            );
+                          },
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      name.isNotEmpty ? name : "User",
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 22,
+                      )
+                          : Text(
+                        name.isNotEmpty
+                            ? name[0].toUpperCase()
+                            : "U",
+                        style: const TextStyle(
+                          fontSize: 70,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.phone_android,
-                          color: Colors.white70,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          phone.isNotEmpty ? phone : 'No number linked',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
+                    Positioned(
+                      bottom: 0,
+                      right: 4,
+                      child: GestureDetector(
+                        onTap: () async {
+                          await showDialog(
+                            context: context,
+                            builder: (_) => EditProfileDialog(
+                              currentName: name,
+                              coverImage: coverImage,
+                            ),
+                          );
+                          await _fetchProfile();
+                        },
+                        child: CircleAvatar(
+                          radius: 18,
+                          backgroundColor: Colors.white,
+                          child: Icon(
+                            Icons.edit,
+                            color: AppColor.backgound_u,
+                            size: 20,
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.email_outlined,
-                          color: Colors.white70,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            email.isNotEmpty ? email : 'No email linked',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 30),
-                    if (!bothLinked)
-                      Column(
-                        children: [
-                          if (!isPhoneLinked)
-                            _buildGradientButton(
-                              text: "Link Phone Number",
-                              icon: Icons.phone_android,
-                              colors: const [
-                                Color(0xFF42A5F5),
-                                Color(0xFF1976D2),
-                              ],
-                              onTap: _showPhoneInputDialog,
-                            ),
-                          if (!isPhoneLinked) const SizedBox(height: 20),
-                          if (!isEmailLinked)
-                            _buildGradientButton(
-                              text: "Link Google Email",
-                              icon: Icons.email_outlined,
-                              colors: const [
-                                Color(0xFF66BB6A),
-                                Color(0xFF2E7D32),
-                              ],
-                              onTap: () async {
-                                final token =
-                                    context.read<AuthStateProvider>().jwtToken;
-
-                                if (token.isEmpty) {
-                                  AnimatedSnackbar(
-                                    success: false,
-                                    message: 'Please login first',
-                                  );
-                                  return;
-                                }
-
-                                final linkedEmail = await GoogleAuthService()
-                                    .linkGoogleEmail(token);
-
-                                if (linkedEmail != null && mounted) {
-                                  final prefs =
-                                      await SharedPreferences.getInstance();
-                                  await prefs.setString(
-                                    'user_email',
-                                    linkedEmail,
-                                  );
-                                  setState(() => email = linkedEmail);
-
-                                  AnimatedSnackbar(
-                                    success: true,
-                                    message: 'Email linked successfully!',
-                                  );
-                                } else {
-                                  AnimatedSnackbar(
-                                    success: false,
-                                    message: 'Failed to link Google email.',
-                                  );
-                                }
-                              },
-                            ),
-                        ],
-                      )
-                    else
-                      Container(),
                   ],
                 ),
-              ),
+                const SizedBox(height: 10),
+
+                // 🟢 SHOW GOOGLE DISPLAY NAME
+                Text(
+                  name.isNotEmpty ? name : "User",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontSize: 22,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.phone_android,
+                      color: Colors.white70,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      phone.isNotEmpty ? phone : 'No number linked',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.email_outlined,
+                      color: Colors.white70,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        email.isNotEmpty ? email : 'No email linked',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 30),
+
+                if (!bothLinked)
+                  Column(
+                    children: [
+                      if (!isPhoneLinked)
+                        _buildGradientButton(
+                          text: "Link Phone Number",
+                          icon: Icons.phone_android,
+                          colors: const [
+                            Color(0xFF42A5F5),
+                            Color(0xFF1976D2),
+                          ],
+                          onTap: _showPhoneInputDialog,
+                        ),
+                      if (!isPhoneLinked) const SizedBox(height: 20),
+                      if (!isEmailLinked)
+                        _buildGradientButton(
+                          text: "Link Google Email",
+                          icon: Icons.email_outlined,
+                          colors: const [
+                            Color(0xFF66BB6A),
+                            Color(0xFF2E7D32),
+                          ],
+                          onTap: () async {
+                            final token =
+                                context.read<AuthStateProvider>().jwtToken;
+
+                            if (token.isEmpty) {
+                              AnimatedSnackbar(
+                                success: false,
+                                message: 'Please login first',
+                              );
+                              return;
+                            }
+
+                            final linkedEmail =
+                            await GoogleAuthService()
+                                .linkGoogleEmail(token);
+
+                            if (linkedEmail != null && mounted) {
+                              final prefs =
+                              await SharedPreferences.getInstance();
+                              await prefs.setString(
+                                  'user_email', linkedEmail);
+                              setState(() => email = linkedEmail);
+
+                              AnimatedSnackbar(
+                                success: true,
+                                message: 'Email linked successfully!',
+                              );
+                            } else {
+                              AnimatedSnackbar(
+                                success: false,
+                                message: 'Failed to link Google email.',
+                              );
+                            }
+                          },
+                        ),
+                    ],
+                  )
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
-  // 🔹 Custom reusable gradient button
   Widget _buildGradientButton({
     required String text,
     required IconData icon,
@@ -366,7 +359,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // 🔹 Step 1: Phone input dialog
+  // Phone Dialog
   void _showPhoneInputDialog() {
     final phoneController = TextEditingController();
 
@@ -395,13 +388,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _sendOtp(context, enteredPhone);
                 Navigator.pop(ctx);
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blueAccent,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
               child: const Text("Send OTP"),
             ),
           ],
@@ -410,13 +396,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // 🔹 Send OTP Logic
   Future<void> _sendOtp(BuildContext context, String phone) async {
     final appState = context.read<AuthStateProvider>();
     final NumberAuth _numberAuth = NumberAuth();
 
-    if (phone.isEmpty) return;
-    if (phone.length < 10) return;
+    if (phone.isEmpty || phone.length < 10) return;
 
     try {
       appState.setLoading(true);
@@ -439,7 +423,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // 🔹 Fetch profile data
+  // 🟢 FIXED PROFILE FETCH — HANDLES GOOGLE NAME & PHOTO
   Future<void> _fetchProfile() async {
     try {
       final token = context.read<AuthStateProvider>().jwtToken;
@@ -450,14 +434,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final savedPhone = prefs.getString('mobile_number');
       final savedPhoto = prefs.getString('cover_image');
 
-      // IMPORTANT FIX:
-      // Do not overwrite email/phone if Firebase already detected them.
       setState(() {
         name = savedName ?? name;
-
         email = savedEmail?.isNotEmpty == true ? savedEmail! : email;
         phone = savedPhone?.isNotEmpty == true ? savedPhone! : phone;
-
         coverImage = savedPhoto ?? coverImage;
         loading = false;
       });
@@ -473,30 +453,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final profileData = result['data'];
       if (profileData == null) return;
 
-      // Save updated profile locally
-      await prefs.setString('user_name', profileData['name'] ?? '');
-      await prefs.setString('user_email', profileData['email'] ?? '');
-      await prefs.setString('mobile_number', profileData['phone'] ?? '');
-      await prefs.setString('cover_image', profileData['coverImage'] ?? '');
+      // 🟢 Read Google Info from backend
+      final googleInfo = profileData['google'];
 
-      // Do NOT overwrite email/phone with empty values
+      if (googleInfo != null) {
+        if (googleInfo['displayName'] != null) {
+          name = googleInfo['displayName'];
+          await prefs.setString('user_name', name);
+        }
+
+        if (googleInfo['photoURL'] != null) {
+          coverImage = googleInfo['photoURL'];
+          await prefs.setString('cover_image', coverImage);
+        }
+      }
+
+      await prefs.setString(
+          'user_email', profileData['email'] ?? email);
+      await prefs.setString(
+          'mobile_number', profileData['phone'] ?? phone);
+
       setState(() {
-        name = profileData['name'] ?? name;
-
-        email =
-            (profileData['email']?.isNotEmpty == true)
-                ? profileData['email']
-                : email;
-
-        phone =
-            (profileData['phone']?.isNotEmpty == true)
-                ? profileData['phone']
-                : phone;
-
-        coverImage =
-            profileData['coverImage']?.isNotEmpty == true
-                ? profileData['coverImage']
-                : coverImage;
+        email = profileData['email'] ?? email;
+        phone = profileData['phone'] ?? phone;
       });
     } catch (e) {
       LoggerUtil.error('Profile fetch exception: $e', tag: 'ProfileScreen');

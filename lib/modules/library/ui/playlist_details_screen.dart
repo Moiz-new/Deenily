@@ -11,7 +11,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../../models/songs_model.dart'; // Song model used by PlayerStateProvider
 import '../../../models/userplaylist_model.dart';
 import '../../../provider/playlist_provider.dart';
-import '../../../screens/audioplayer_screen.dart';
 import '../../../screens/mini_player.dart';
 
 class PlaylistDetailScreen extends StatefulWidget {

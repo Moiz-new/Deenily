@@ -1,4 +1,3 @@
-// ignore_for_file: body_might_complete_normally_catch_error
 
 import 'package:deenily/modules/homecontent/ablums_list.dart';
 import 'package:deenily/modules/homecontent/albums_carousel.dart';
@@ -35,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _previousIndex = 0;
 
   final GlobalKey<_HomeContentState> _homeContentKey =
-      GlobalKey<_HomeContentState>();
+  GlobalKey<_HomeContentState>();
   final GlobalKey _searchKey = GlobalKey();
   final GlobalKey _libraryKey = GlobalKey();
   final GlobalKey _settingKey = GlobalKey();
@@ -113,15 +112,14 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: _onItemTapped,
           selectedItemColor: AppColor.text_color,
           unselectedItemColor: Colors.white,
-          items:
-              _bottomNavItems
-                  .map(
-                    (item) => BottomNavigationBarItem(
-                      icon: Icon(item['icon']),
-                      label: '',
-                    ),
-                  )
-                  .toList(),
+          items: _bottomNavItems
+              .map(
+                (item) => BottomNavigationBarItem(
+              icon: Icon(item['icon']),
+              label: '',
+            ),
+          )
+              .toList(),
         ),
       ),
     );
@@ -151,7 +149,7 @@ class _HomeContentState extends State<HomeContent>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_hasLoadedInitially && mounted) {
-        Future.delayed(Duration(milliseconds: 300), () {
+        Future.delayed(const Duration(milliseconds: 300), () {
           if (mounted) {
             _loadAllData();
             _hasLoadedInitially = true;
@@ -177,7 +175,7 @@ class _HomeContentState extends State<HomeContent>
 
   void refreshData() {
     if (mounted) {
-      Future.delayed(Duration(milliseconds: 200), () {
+      Future.delayed(const Duration(milliseconds: 200), () {
         if (mounted) {
           _loadAllData();
         }
@@ -195,10 +193,10 @@ class _HomeContentState extends State<HomeContent>
 
       await Future.wait([
         context.read<SongsStateProvider>().fetchAllSongs().timeout(
-          Duration(seconds: 10),
+          const Duration(seconds: 10),
         ),
         context.read<TrendingProvider>().fetchTrendingSongs().timeout(
-          Duration(seconds: 10),
+          const Duration(seconds: 10),
         ),
       ]).catchError((error) {
         print('Essential data loading failed: $error');
@@ -208,15 +206,15 @@ class _HomeContentState extends State<HomeContent>
         context
             .read<HomeContentProvider>()
             .loadAllData(context)
-            .timeout(Duration(seconds: 15)),
+            .timeout(const Duration(seconds: 15)),
         context.read<DashboardProvider>().fetchDashboardTags().timeout(
-          Duration(seconds: 10),
+          const Duration(seconds: 10),
         ),
         context.read<MixedSongProvider>().fetchMixedSongs().timeout(
-          Duration(seconds: 10),
+          const Duration(seconds: 10),
         ),
         context.read<AlbumsProvider>().fetchAlbums().timeout(
-          Duration(seconds: 10),
+          const Duration(seconds: 10),
         ),
       ]).catchError((error) {
         print('Secondary data loading failed: $error');
@@ -225,15 +223,15 @@ class _HomeContentState extends State<HomeContent>
       final provider = context.read<SongsStateProvider>();
       provider
           .refreshCurrentSongData()
-          .timeout(Duration(seconds: 5))
+          .timeout(const Duration(seconds: 5))
           .catchError((error) {
-            print('Current song refresh failed: $error');
-          });
+        print('Current song refresh failed: $error');
+      });
     } catch (e) {
       print('Error loading data: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text('Failed to load some content. Pull to refresh.'),
             duration: Duration(seconds: 3),
           ),
@@ -265,10 +263,10 @@ class _HomeContentState extends State<HomeContent>
           ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.white),
-            onPressed: refreshData,
-          ),
+          // IconButton(
+          //   icon: const Icon(Icons.refresh, color: Colors.white),
+          //   onPressed: refreshData,
+          // ),
         ],
       ),
       body: Container(
@@ -286,7 +284,8 @@ class _HomeContentState extends State<HomeContent>
             refreshData();
           },
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(15),
+            // Extra bottom padding so content doesn't sit under MiniPlayer + bottom bar
+            padding: const EdgeInsets.fromLTRB(15, 15, 15, 130),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -352,7 +351,6 @@ class _HomeContentState extends State<HomeContent>
                             },
                             child: _buildCategoryContainer(
                               tag.tag ?? 'Unknown',
-                              // songCount,
                             ),
                           );
                         },
@@ -376,13 +374,12 @@ class _HomeContentState extends State<HomeContent>
                       ),
                     ),
                     IconButton(
-                      onPressed:
-                          () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const TopSongsScreen(),
-                            ),
-                          ),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const TopSongsScreen(),
+                        ),
+                      ),
                       icon: const Icon(
                         Icons.arrow_forward_ios,
                         size: 16,
@@ -417,84 +414,104 @@ class _HomeContentState extends State<HomeContent>
                     }
 
                     final displaySongs =
-                        songs.length > 6 ? songs.sublist(0, 6) : songs;
+                    songs.length > 6 ? songs.sublist(0, 6) : songs;
 
-                    return GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: displaySongs.length,
-                      gridDelegate:
+                    // 🔧 FIX: make grid tiles safe even with larger text scale
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: displaySongs.length,
+                          gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
                             mainAxisSpacing: 20,
                             crossAxisSpacing: 10,
-                            childAspectRatio: 0.70,
+                            childAspectRatio: 0.60,
                           ),
-                      itemBuilder: (context, index) {
-                        final song = displaySongs[index];
-                        final artistNames = song.artists
-                            .map((a) => a.artistName)
-                            .join(', ');
+                          itemBuilder: (context, index) {
+                            final song = displaySongs[index];
+                            final artistNames = song.artists
+                                .map((a) => a.artistName)
+                                .join(', ');
 
-                        return InkWell(
-                          onTap: () async {
-                            final appState = Provider.of<PlayerStateProvider>(
-                              context,
-                              listen: false,
-                            );
-                            final trendingSongs =
-                                trendingProvider.trendingData?.songs ?? [];
-                            appState.setTrendingPlaylist(
-                              trendingSongs,
-                              startIndex: index,
-                            );
-                            appState.playSong(index);
-                          },
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: Image.network(
-                                  song.coverImage,
-                                  width: 120,
-                                  height: 120,
-                                  fit: BoxFit.cover,
-                                  errorBuilder:
-                                      (_, __, ___) => Container(
-                                        color: Colors.grey,
-                                        width: 120,
-                                        height: 120,
-                                      ),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                song.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                ),
-                              ),
-                              Text(
-                                artistNames.isNotEmpty
-                                    ? artistNames
-                                    : AppLocalizations.of(
+                            return LayoutBuilder(
+                              builder: (context, itemConstraints) {
+                                final tileHeight = itemConstraints.maxHeight;
+                                // Use ~65% of tile height for image, rest for text
+                                final imageHeight = tileHeight * 0.65;
+
+                                return InkWell(
+                                  onTap: () async {
+                                    final appState =
+                                    Provider.of<PlayerStateProvider>(
                                       context,
-                                    )!.unknownArtist,
-
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
+                                      listen: false,
+                                    );
+                                    final trendingSongs =
+                                        trendingProvider.trendingData?.songs ??
+                                            [];
+                                    appState.setTrendingPlaylist(
+                                      trendingSongs,
+                                      startIndex: index,
+                                    );
+                                    appState.playSong(index);
+                                  },
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(12),
+                                        child: SizedBox(
+                                          height: imageHeight,
+                                          width: double.infinity,
+                                          child: Image.network(
+                                            song.coverImage,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, __, ___) =>
+                                                Container(
+                                                  color: Colors.grey,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Flexible(
+                                        child: Text(
+                                          song.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Flexible(
+                                        child: Text(
+                                          artistNames.isNotEmpty
+                                              ? artistNames
+                                              : AppLocalizations.of(
+                                              context)!
+                                              .unknownArtist,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          },
                         );
                       },
                     );
@@ -522,7 +539,10 @@ class _HomeContentState extends State<HomeContent>
 
                     if (provider.mixedSongs.isEmpty) {
                       return const Center(
-                        child: Text("No mixed playlists available"),
+                        child: Text(
+                          "No mixed playlists available",
+                          style: TextStyle(color: Colors.white70),
+                        ),
                       );
                     }
 
@@ -541,23 +561,24 @@ class _HomeContentState extends State<HomeContent>
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder:
-                                        (_) => MixedSongsScren(
-                                          playlistId: playlist.id,
-                                        ),
+                                    builder: (_) => MixedSongsScren(
+                                      playlistId: playlist.id,
+                                    ),
                                   ),
                                 );
                               },
                               child: Padding(
-                                padding: const EdgeInsets.only(right: 16.0),
-                                child: Container(
+                                padding:
+                                const EdgeInsets.only(right: 16.0),
+                                child: SizedBox(
                                   width: 150,
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    CrossAxisAlignment.start,
                                     children: [
                                       ClipRRect(
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius:
+                                        BorderRadius.circular(12),
                                         child: Image.network(
                                           playlist.coverImage,
                                           height: 150,
@@ -565,7 +586,9 @@ class _HomeContentState extends State<HomeContent>
                                           fit: BoxFit.cover,
                                           errorBuilder:
                                               (_, __, ___) =>
-                                                  Container(color: Colors.grey),
+                                              Container(
+                                                color: Colors.grey,
+                                              ),
                                         ),
                                       ),
                                       const SizedBox(height: 8),
@@ -675,12 +698,14 @@ class _HomeContentState extends State<HomeContent>
                       height: 220,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding:
+                        const EdgeInsets.symmetric(horizontal: 8),
                         itemCount: limitedSongs.length,
                         itemBuilder: (context, index) {
                           final song = limitedSongs[index];
                           return Padding(
-                            padding: const EdgeInsets.only(right: 12),
+                            padding:
+                            const EdgeInsets.only(right: 12),
                             child: GestureDetector(
                               onTap: () async {
                                 await player.setAllSongsPlaylist(
@@ -702,7 +727,7 @@ class _HomeContentState extends State<HomeContent>
                   },
                 ),
 
-                const SizedBox(height: 80),
+                const SizedBox(height: 20),
               ],
             ),
           ),
@@ -714,12 +739,14 @@ class _HomeContentState extends State<HomeContent>
   // ------------------ Helper Widgets ------------------
 
   Widget _buildCategoryContainer(String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    padding:
+    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     margin: const EdgeInsets.only(right: 8),
     decoration: BoxDecoration(
       color: AppColor.button_background_color,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: Colors.white.withOpacity(0.2), width: 1),
+      border:
+      Border.all(color: Colors.white.withOpacity(0.2), width: 1),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -732,34 +759,16 @@ class _HomeContentState extends State<HomeContent>
             fontWeight: FontWeight.w500,
           ),
         ),
-        // if (songCount > 0) ...[
-        //   const SizedBox(width: 6),
-        // Container(
-        //   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        //   decoration: BoxDecoration(
-        //     color: Colors.white.withOpacity(0.2),
-        //     borderRadius: BorderRadius.circular(10),
-        //   ),
-        //   child: Text(
-        //     '$songCount',
-        //     style: const TextStyle(
-        //       color: Colors.white,
-        //       fontSize: 11,
-        //       fontWeight: FontWeight.bold,
-        //     ),
-        //   ),
-        // ),
-        // ],
       ],
     ),
   );
 
   Widget _buildApiSongCard(
-    NowPlayingSong song, {
-    double imageWidth = 140,
-    double imageHeight = 140,
-  }) {
-    return Container(
+      NowPlayingSong song, {
+        double imageWidth = 140,
+        double imageHeight = 140,
+      }) {
+    return SizedBox(
       width: imageWidth,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -772,13 +781,13 @@ class _HomeContentState extends State<HomeContent>
               width: imageWidth,
               height: imageHeight,
               fit: BoxFit.cover,
-              errorBuilder:
-                  (_, __, ___) => Container(
-                    width: imageWidth,
-                    height: imageHeight,
-                    color: Colors.grey,
-                    child: const Icon(Icons.music_note, color: Colors.white),
-                  ),
+              errorBuilder: (_, __, ___) => Container(
+                width: imageWidth,
+                height: imageHeight,
+                color: Colors.grey,
+                child:
+                const Icon(Icons.music_note, color: Colors.white),
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -803,7 +812,8 @@ class _HomeContentState extends State<HomeContent>
                   song.artists.isNotEmpty ? song.artists : "Unknown Artist",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.grey, fontSize: 11),
+                  style:
+                  const TextStyle(color: Colors.grey, fontSize: 11),
                 ),
               ],
             ),

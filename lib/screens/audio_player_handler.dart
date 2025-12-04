@@ -8,14 +8,13 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
   List<Song> _playlist = [];
 
   AudioPlayerHandler() {
-    // Listen to current index changes and update MediaItem
     _player.currentIndexStream.listen((index) {
       if (index != null && index < _playlist.length) {
         final song = _playlist[index];
         mediaItem.add(
           MediaItem(
-            id: song.audioUrl, // <-- use the actual audio property from your model
-            album: 'Album',    // You can replace with real album if available
+            id: song.audioUrl,
+            album: 'Album',
             title: song.title,
             artist: song.artists,
             artUri: Uri.parse(song.coverImage),
@@ -58,7 +57,7 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
     _playlist = songs;
 
     final audioSources = songs
-        .map((s) => AudioSource.uri(Uri.parse(s.audioUrl))) // <-- match your Song model
+        .map((s) => AudioSource.uri(Uri.parse(s.audioUrl)))
         .toList();
 
     await _player.setAudioSource(

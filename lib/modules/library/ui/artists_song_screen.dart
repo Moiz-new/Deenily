@@ -25,9 +25,13 @@ class ArtistsSongScreen extends StatefulWidget {
 
 class _ArtistsSongScreenState extends State<ArtistsSongScreen> {
   @override
+  @override
   void initState() {
     super.initState();
-    _loadArtistDetails();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadArtistDetails();
+    });
   }
 
   Future<void> _loadArtistDetails() async {
