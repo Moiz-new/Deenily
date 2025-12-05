@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:deenily/provider/AuthStateProvider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../Core/services/ads_service.dart';
 import '../Core/utils/logger_utils.dart';
@@ -43,4 +46,7 @@ class AdProvider extends ChangeNotifier {
     _currentAd = null;
     notifyListeners();
   }
+
+
+
 }

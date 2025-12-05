@@ -476,7 +476,7 @@ class AudioPlayerController {
   void _handleCompleteSongPlay() {
     if (_isDisposed) return;
 
-    final adProvider = context.read<AdProvider>();
+    final adProvider = context.read<NewAdProvider>();
     adProvider.incrementCompletePlayCount();
 
     debugPrint('✓ Complete play detected! Count: ${adProvider.completePlayCount}/3');
@@ -506,7 +506,7 @@ class AudioPlayerController {
       return;
     }
 
-    final adProvider = context.read<AdProvider>();
+    final adProvider = context.read<NewAdProvider>();
     final appState = context.read<AuthStateProvider>();
 
     // Mark as manual skip
@@ -530,7 +530,7 @@ class AudioPlayerController {
     final songs = playerService.getSongs;
     if (songs.isEmpty) return;
 
-    final adProvider = context.read<AdProvider>();
+    final adProvider = context.read<NewAdProvider>();
     final appState = context.read<AuthStateProvider>();
 
     // Mark as manual previous
@@ -568,7 +568,7 @@ class AudioPlayerController {
 
   /// Main ad flow. Ensures player is fully stopped & muted before opening ad.
   void _processAdFlowAsync(
-      AdProvider adProvider,
+      NewAdProvider adProvider,
       AuthStateProvider appState, {
         required bool isFromCompletion,
       }) {
@@ -631,7 +631,7 @@ class AudioPlayerController {
     });
   }
 
-  Future<void> _showAdPlayerAsync(AdProvider adProvider, bool isFromCompletion) async {
+  Future<void> _showAdPlayerAsync(NewAdProvider adProvider, bool isFromCompletion) async {
     if (_isDisposed || !context.mounted) return;
 
     try {
@@ -685,7 +685,7 @@ class AudioPlayerController {
     }
   }
 
-  void _proceedWithoutAd(AdProvider adProvider, bool isFromCompletion) {
+  void _proceedWithoutAd(NewAdProvider adProvider, bool isFromCompletion) {
     if (_isDisposed) return;
 
     // Reset appropriate counters

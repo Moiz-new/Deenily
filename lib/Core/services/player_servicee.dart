@@ -3,6 +3,9 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:audio_session/audio_session.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../models/now_playing_model.dart';
 
 class PlayerServicee {
@@ -175,6 +178,9 @@ class PlayerServicee {
     try {
       await audioPlayer.seek(Duration.zero, index: index);
       await audioPlayer.play();
+      await increaseSongView(_playlist[index].id);
+      print("id-------${_playlist[index].id} ");
+
     } catch (e) {
       debugPrint("⚠️ playSong error: $e");
     }
@@ -335,4 +341,30 @@ class PlayerServicee {
       debugPrint('⚠️ Error disposing on app close: $e');
     }
   }
+
+  Future<void> increaseSongView(String songId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('jwtToken');
+
+      final url = Uri.parse("https://api.deenily.com/api/song/$songId/view");
+
+      final response = await http.put(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        debugPrint("📈 View updated for song $songId");
+      } else {
+        debugPrint("⚠️ Failed to update view: ${response.statusCode}");
+      }
+    } catch (e) {
+      debugPrint("❌ Error updating view count: $e");
+    }
+  }
+
 }

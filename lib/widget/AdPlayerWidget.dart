@@ -1,18 +1,20 @@
 import 'dart:async';
 import 'package:deenily/Core/services/player_servicee.dart';
+import 'package:deenily/provider/NewAdProvider.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/NewAdModel.dart';
+import '../provider/ads_provider.dart';
 
 class AdPlayerWidget extends StatefulWidget {
   final AdModel ad;
   final VoidCallback onAdComplete;
 
   const AdPlayerWidget({Key? key, required this.ad, required this.onAdComplete})
-      : super(key: key);
+    : super(key: key);
 
   @override
   State<AdPlayerWidget> createState() => _AdPlayerWidgetState();
@@ -38,8 +40,8 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
         final svc = context.read<PlayerServicee>();
-        svc.audioPlayer.stop();        // fully stop just_audio
-        svc.audioPlayer.setVolume(0);  // mute as extra safety
+        svc.audioPlayer.stop(); // fully stop just_audio
+        svc.audioPlayer.setVolume(0); // mute as extra safety
       } catch (_) {}
     });
 
@@ -49,7 +51,6 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
     // Initialize ad content (video/audio/image)
     Future.microtask(() => _initializePlayer());
   }
-
 
   /// FIXED: Initialize player asynchronously with better error handling
   Future<void> _initializePlayer() async {
@@ -96,11 +97,11 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
       await _audioPlayer!
           .play(UrlSource(widget.ad.audio!))
           .timeout(
-        const Duration(seconds: 5),
-        onTimeout: () {
-          debugPrint('Audio play timeout - continuing anyway');
-        },
-      );
+            const Duration(seconds: 5),
+            onTimeout: () {
+              debugPrint('Audio play timeout - continuing anyway');
+            },
+          );
     } catch (e) {
       debugPrint('Error playing audio: $e');
       // Don't fail - just show image
@@ -201,7 +202,7 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
     _audioPlayer?.stop().catchError((e) => debugPrint('Audio stop error: $e'));
     _videoController?.removeListener(_videoListener);
     _videoController?.pause().catchError(
-          (e) => debugPrint('Video pause error: $e'),
+      (e) => debugPrint('Video pause error: $e'),
     );
   }
 
@@ -214,53 +215,26 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
 
   /// FIXED: Better URL launching with error handling
   Future<void> _launchAffiliateLink() async {
-    if (_isLaunchingUrl || _isDisposed || !mounted) return;
+    try {
+      String url = widget.ad.affiliateLink.trim();
 
-    if (widget.ad.affiliateLink.isEmpty) {
-      debugPrint('Affiliate link is empty');
-      return;
-    }
-
-    setState(() => _isLaunchingUrl = true);
-
-    // FIXED: Run in microtask to prevent blocking
-    Future.microtask(() async {
-      try {
-        String urlString = widget.ad.affiliateLink.trim();
-
-        if (!urlString.startsWith('http://') &&
-            !urlString.startsWith('https://')) {
-          urlString = 'https://$urlString';
-        }
-
-        final uri = Uri.parse(urlString);
-
-        // FIXED: Shorter timeout for URL launch
-        final launched = await launchUrl(
-          uri,
-          mode: LaunchMode.externalApplication,
-        ).timeout(
-          const Duration(seconds: 3),
-          onTimeout: () {
-            debugPrint('URL launch timeout');
-            return false;
-          },
-        );
-
-        if (!launched && mounted && !_isDisposed) {
-          _showLaunchError();
-        }
-      } catch (e) {
-        debugPrint('Error launching URL: $e');
-        if (mounted && !_isDisposed) {
-          _showLaunchError();
-        }
-      } finally {
-        if (mounted && !_isDisposed) {
-          setState(() => _isLaunchingUrl = false);
-        }
+      if (!url.startsWith('http')) {
+        url = "https://$url";
       }
-    });
+
+      final uri = Uri.parse(url);
+
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!launched) {
+        debugPrint("❌ Could not launch URL");
+      }
+    } catch (e) {
+      debugPrint("❌ URL launch error: $e");
+    }
   }
 
   void _showLaunchError() {
@@ -285,7 +259,34 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
           children: [
             Center(
               child: GestureDetector(
-                onTap: _isLaunchingUrl ? null : _launchAffiliateLink,
+                onTap:
+                    _isLaunchingUrl
+                        ? null
+                        : () async {
+                          final adProvider = Provider.of<NewAdProvider>(
+                            context,
+                            listen: false,
+                          );
+                          final ad = adProvider.currentAd;
+
+                          if (ad == null) {
+                            debugPrint("❌ No ad found.");
+                            return;
+                          }
+
+                          debugPrint("👆 User clicked ad media");
+                          debugPrint("🆔 Ad ID: ${ad.id}");
+
+                          setState(() => _isLaunchingUrl = true);
+
+                          await adProvider.recordAdClick(ad.id);
+                          await _launchAffiliateLink();
+
+                          if (mounted) {
+                            setState(() => _isLaunchingUrl = false);
+                          }
+                        },
+
                 child: _buildMediaContent(),
               ),
             ),
@@ -329,21 +330,21 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 300),
                       child:
-                      _canSkip
-                          ? ElevatedButton.icon(
-                        key: const ValueKey('skip_button'),
-                        onPressed: _skipAd,
-                        icon: const Icon(Icons.skip_next, size: 18),
-                        label: const Text('Skip'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: Colors.black,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                      )
-                          : const SizedBox.shrink(),
+                          _canSkip
+                              ? ElevatedButton.icon(
+                                key: const ValueKey('skip_button'),
+                                onPressed: _skipAd,
+                                icon: const Icon(Icons.skip_next, size: 18),
+                                label: const Text('Skip'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: Colors.black,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                ),
+                              )
+                              : const SizedBox.shrink(),
                     ),
                   ],
                 ),
@@ -375,7 +376,32 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
                     ),
                     const SizedBox(height: 10),
                     ElevatedButton(
-                      onPressed: _isLaunchingUrl ? null : _launchAffiliateLink,
+                      onPressed:
+                          _isLaunchingUrl
+                              ? null
+                              : () async {
+                                final adProvider = Provider.of<NewAdProvider>(
+                                  context,
+                                  listen: false,
+                                );
+                                final ad = adProvider.currentAd;
+
+                                if (ad == null) {
+                                  debugPrint("❌ No ad found.");
+                                  return;
+                                }
+
+                                debugPrint("👆 User clicked Learn More");
+                                debugPrint("🆔 Ad ID: ${ad.id}");
+
+                                setState(() => _isLaunchingUrl = true);
+
+                                await adProvider.recordAdClick(ad.id);
+                                await _launchAffiliateLink();
+
+                                setState(() => _isLaunchingUrl = false);
+                              },
+
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue,
                         padding: const EdgeInsets.symmetric(
@@ -387,25 +413,25 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
                         ),
                       ),
                       child:
-                      _isLaunchingUrl
-                          ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
-                      )
-                          : const Text(
-                        'Learn More',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+                          _isLaunchingUrl
+                              ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
+                                ),
+                              )
+                              : const Text(
+                                'Learn More',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
                     ),
                   ],
                 ),
@@ -449,10 +475,10 @@ class _AdPlayerWidgetState extends State<AdPlayerWidget> {
         return Center(
           child: CircularProgressIndicator(
             value:
-            loadingProgress.expectedTotalBytes != null
-                ? loadingProgress.cumulativeBytesLoaded /
-                loadingProgress.expectedTotalBytes!
-                : null,
+                loadingProgress.expectedTotalBytes != null
+                    ? loadingProgress.cumulativeBytesLoaded /
+                        loadingProgress.expectedTotalBytes!
+                    : null,
             color: Colors.white,
           ),
         );

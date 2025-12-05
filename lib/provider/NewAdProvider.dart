@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../Core/services/NewAdService.dart';
 import '../models/NewAdModel.dart';
+import 'package:http/http.dart' as http;
 
 
-class AdProvider extends ChangeNotifier {
+class NewAdProvider extends ChangeNotifier {
   final AdService _adService = AdService();
 
   AdModel? _currentAd;
@@ -91,5 +95,41 @@ class AdProvider extends ChangeNotifier {
     _previousCount = 0;
     notifyListeners();
   }
+
+
+  Future<void> recordAdClick(String adId) async {
+    debugPrint("🖱 recordAdClick() called for: $adId");
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString("jwtToken");
+
+      final url = Uri.parse("https://api.deenily.com/api/ad/adclick");
+      debugPrint("📡 Sending AdClick request: $url");
+
+      final response = await http.post(
+        url,
+        headers: {
+          "Authorization": "Bearer $token",
+          "Content-Type": "application/json",
+        },
+        body: jsonEncode({"adId": adId}),   // 🔥 MUST BE INCLUDED
+      );
+
+      debugPrint("📨 Status: ${response.statusCode}");
+      debugPrint("📨 Response: ${response.body}");
+
+      if (response.statusCode == 200) {
+        debugPrint("✅ Ad click recorded successfully");
+      } else {
+        debugPrint("❌ Failed to record click: ${response.statusCode}");
+      }
+
+    } catch (e) {
+      debugPrint("❌ Error in recordAdClick(): $e");
+    }
+  }
+
+
 
 }

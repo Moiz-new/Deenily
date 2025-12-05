@@ -5,6 +5,7 @@ import 'package:deenily/provider/FavoritesStateProvider.dart';
 import 'package:deenily/provider/NewAdProvider.dart';
 import 'package:deenily/provider/PlayerStateProvider.dart';
 import 'package:deenily/provider/SongsStateProvider.dart';
+import 'package:deenily/provider/ads_provider.dart';
 import 'package:deenily/provider/albums_provider.dart';
 import 'package:deenily/provider/artists_provider.dart';
 import 'package:deenily/provider/delete_provider.dart';
@@ -72,11 +73,13 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (_) => LanguageChangeController(initialLocale: initialLocale),
         ),
+        ChangeNotifierProvider(create: (_) => AdProvider()),
+
         ChangeNotifierProvider(create: (_) => AlbumsProvider(ApiClient())),
         ChangeNotifierProvider(create: (_) => ArtistsProvider()),
         ChangeNotifierProvider(create: (_) => PlaylistProvider()),
         ChangeNotifierProvider(create: (_) => FollowingArtistProvider()),
-        ChangeNotifierProvider(create: (_) => AdProvider()),
+        ChangeNotifierProvider(create: (_) => NewAdProvider()),
         ChangeNotifierProvider(create: (_) => DashboardProvider()),
         ChangeNotifierProvider(create: (_) => TrendingProvider()),
         ChangeNotifierProvider(create: (_) => TermsConditionProvider()),

@@ -108,6 +108,8 @@ class _AdScreenState extends State<AdScreen> {
   Future<void> _openLink(String urlString) async {
     final url = Uri.parse(urlString);
     if (await canLaunch(url.toString())) {
+
+
       await launch(url.toString(), forceSafariVC: false, forceWebView: false);
     } else {
       debugPrint('Cannot open URL: $urlString');
@@ -152,11 +154,14 @@ class _AdScreenState extends State<AdScreen> {
               // Spacer for media
               Expanded(
                 child: GestureDetector(
-                  onTap: () {
-                    if (ad.affiliateLink.isNotEmpty) {
-                      _openLink(ad.affiliateLink);
-                    }
+                  onTap: () async {
+
+                    await _openLink(ad.affiliateLink);
                   },
+
+
+
+
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
